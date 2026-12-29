@@ -1,0 +1,10 @@
+{
+  "name": "signupalpha-network-ui",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SignUpAlpha Network — B2B inventory exchange, franchise & distribution marketplace (front-end prototype).",
+  "scripts": {
+    "start": "npx serve . -l 3000",
+    "test": "node --test tests/utils.test.js"
+  }
+}

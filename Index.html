@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="SignUpAlpha Network: B2B wholesale marketplace to explore categories, view verified supplier prices, chat directly, and close deals.">
+  <title>Marketplace | SignUpAlpha Network</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2316734d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial'%3E%CE%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="is-guest">
+  <noscript>
+    <p class="noscript">This prototype needs JavaScript enabled to work.</p>
+  </noscript>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="menu-toggle auth-only" type="button" data-action="toggle-rail" aria-label="Open workspace menu"
+          aria-expanded="false">☰</button>
+        <a href="#marketplace" class="logo" data-nav="marketplace" aria-label="SignUpAlpha Network home">
+          <span class="logo-mark" aria-hidden="true">α</span>
+          <span class="logo-text"><strong>SignUpAlpha</strong><small>B2B NETWORK</small></span>
+        </a>
+      </div>
+
+      <div class="header-search" role="search">
+        <span class="hs-ico" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" aria-label="Search products, categories, or cities"
+          placeholder="Search rice, bottles, delivery bags, LEDs, or cities...">
+        <select id="locationFilter" aria-label="Filter by city" class="hs-city">
+          <option value="">All India</option>
+        </select>
+        <button class="hs-btn" type="button" data-action="search">Search</button>
+      </div>
+
+      <!-- Guest Header Actions -->
+      <div class="header-actions guest-only" id="guestHeaderActions">
+        <button class="btn secondary small" type="button" data-action="open-auth" data-mode="login">Login</button>
+        <button class="btn small" type="button" data-action="open-auth" data-mode="signup">Sign Up</button>
+        <button class="btn enquiry small" type="button" data-action="sample-login">Sample User</button>
+      </div>
+
+      <!-- Logged-In Header Actions -->
+      <nav class="header-actions auth-only" id="authHeaderActions" aria-label="Quick actions">
+        <button class="ha-sell" type="button" data-action="open-listing">
+          <span aria-hidden="true">＋</span><span>Sell</span>
+        </button>
+        <button class="ha-crown-btn" type="button" data-action="open-plans" id="headerPlanBtn"
+          title="Verified Buyer Plans">
+          <span aria-hidden="true">👑</span><span id="headerPlanLabel">Get Crown</span>
+        </button>
+        <a href="#saved" class="ha-item" data-nav="saved">
+          <span class="ha-ico">♡</span><span>Saved</span>
+          <span class="ha-badge soft" id="badgeSaved" hidden>0</span>
+        </a>
+        <a href="#deals" class="ha-item" data-nav="deals">
+          <span class="ha-ico">🤝</span><span>Deals</span>
+          <span class="ha-badge" id="badgeDeals" hidden>0</span>
+        </a>
+        <a href="#orders" class="ha-item" data-nav="orders">
+          <span class="ha-ico">📦</span><span>Orders</span>
+        </a>
+        <button type="button" class="ha-item ha-btn-item" data-action="open-emails" title="Email Notifications Sent">
+          <span class="ha-ico">✉️</span><span>Emails</span>
+          <span class="ha-badge soft" id="badgeEmails" hidden>0</span>
+        </button>
+        <a href="#business" class="ha-item ha-profile" data-nav="business">
+          <span class="avatar" data-initials aria-hidden="true">IW</span>
+          <span class="ha-name" id="headerBusinessName">IWord tech</span>
+          <span class="crown-mini" id="headerCrownBadge" hidden aria-label="Verified Buyer Crown">👑</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MOBILE BACKDROP FOR WORKSPACE DRAWER -->
+  <div class="rail-backdrop" id="railBackdrop" data-action="close-rail" aria-hidden="true"></div>
+
+  <!-- SIDEHOVER WORKSPACE (Only visible after login; floats open on hover) -->
+  <aside class="workspace-rail auth-only" id="workspaceRail" aria-label="Workspace navigation">
+    <div class="rail-inner">
+      <div class="rail-head-mobile">
+        <strong>Workspace</strong>
+        <button class="close" type="button" data-action="close-rail" aria-label="Close workspace menu">×</button>
+      </div>
+
+      <div class="rail-section-label">WORKSPACE</div>
+      <nav class="nav">
+        <a href="#marketplace" data-page="marketplace" class="active">
+          <span class="ico">▦</span><span class="nav-label">Marketplace</span>
+        </a>
+        <a href="#saved" data-page="saved">
+          <span class="ico">♡</span><span class="nav-label">Saved Items</span>
+          <span class="nav-badge soft" id="badgeSavedNav" hidden>0</span>
+        </a>
+        <a href="#deals" data-page="deals">
+          <span class="ico">🤝</span><span class="nav-label">My Deals</span>
+          <span class="nav-badge amber" id="badgeDealsNav" hidden>0</span>
+        </a>
+        <a href="#listings" data-page="listings">
+          <span class="ico">▤</span><span class="nav-label">My Stock</span>
+          <span class="nav-badge" id="badgeListings">0</span>
+        </a>
+        <a href="#opportunities" data-page="opportunities">
+          <span class="ico">◈</span><span class="nav-label">Franchise &amp; Partners</span>
+        </a>
+        <a href="#orders" data-page="orders">
+          <span class="ico">📦</span><span class="nav-label">Orders</span>
+        </a>
+      </nav>
+
+      <div class="rail-divider"></div>
+      <div class="rail-section-label">ACCOUNT &amp; TRUST</div>
+      <nav class="nav">
+        <a href="#business" data-page="business">
+          <span class="ico">✓</span><span class="nav-label">Profile &amp; Verification</span>
+          <span class="nav-badge soft" id="railVerifyBadge">50%</span>
+        </a>
+        <button type="button" class="nav-action-btn" data-action="open-plans">
+          <span class="ico">👑</span><span class="nav-label">Verified Buyer Plans</span>
+        </button>
+        <button type="button" class="nav-action-btn" data-action="open-emails">
+          <span class="ico">✉️</span><span class="nav-label">Email Alerts</span>
+          <span class="nav-badge soft" id="badgeEmailsNav" hidden>0</span>
+        </button>
+      </nav>
+
+      <!-- User Verification Progress in Left Panel -->
+      <div class="rail-verify-card" id="railVerifyCard">
+        <div class="rvc-head">
+          <strong>Verification Progress</strong>
+          <span id="railVerifyPercent">50%</span>
+        </div>
+        <div class="verify-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+          id="railVerifyBarWrap">
+          <div class="verify-bar-fill" id="railVerifyBar" style="width:50%"></div>
+        </div>
+        <p id="railVerifyHint">Complete profile &amp; GST to unlock Verified status.</p>
+        <div class="rvc-actions">
+          <button class="btn tiny" type="button" data-action="go-page" data-target="business">Complete Profile</button>
+          <button class="btn tiny crown-btn" type="button" data-action="open-plans">👑 Plans</button>
+        </div>
+      </div>
+
+      <button type="button" class="rail-logout-btn" data-action="logout">
+        <span class="ico">↪</span><span class="nav-label">Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="container">
+
+      <!-- MARKETPLACE / DEMO WELCOME PAGE -->
+      <section class="page active" id="page-marketplace">
+
+        <!-- GUEST DEMO WELCOME HERO -->
+        <div class="welcome-hero guest-only" id="welcomeHero">
+          <div class="wh-copy">
+            <span class="hero-pill">Welcome to SignUpAlpha Network · Wholesale Discovery</span>
+            <h1>Browse wholesale categories across India — Login to unlock prices &amp; direct chat</h1>
+            <p>Explore our verified category catalog below. Sign in or try the 1-click Sample User account to view live
+              wholesale prices, seller phone numbers, WhatsApp-style chat, and direct deals.</p>
+            <div class="hero-actions">
+              <button class="btn hero-primary" type="button" data-action="sample-login">Try Sample User Login</button>
+              <button class="btn hero-outline" type="button" data-action="open-auth" data-mode="login">Login</button>
+              <button class="btn hero-ghost" type="button" data-action="open-auth" data-mode="signup">Create Free
+                Account</button>
+            </div>
+          </div>
+          <div class="wh-unlock-box">
+            <strong>What unlocks after login:</strong>
+            <ul>
+              <li><span>₹</span> Live wholesale prices &amp; minimum order rates</li>
+              <li><span>📞</span> Direct seller contacts &amp; GST details</li>
+              <li><span>💬</span> Floating WhatsApp-style seller chat inbox</li>
+              <li><span>👑</span> Verification progress &amp; Verified Buyer Crown plans</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- GUEST ALL-CATEGORIES SHOWCASE GRID (No prices or contacts) -->
+        <div class="welcome-showcase guest-only" id="welcomeCategoryShowcase">
+          <div class="section-head compact">
+            <div>
+              <h2>Explore All Wholesale Categories</h2>
+              <div class="muted">Click any category to preview available items — sign in to see rates &amp; contact
+                suppliers</div>
+            </div>
+            <span class="result-pill">13 Categories</span>
+          </div>
+          <div class="showcase-grid" id="welcomeShowcaseGrid"></div>
+        </div>
+
+        <!-- LOGGED-IN PERSONALIZED HERO -->
+        <div class="hero-banner welcome-only auth-only" id="memberHero">
+          <div class="hero-copy">
+            <span class="hero-pill" id="memberWelcomePill">Welcome back · Verified Wholesale Network</span>
+            <h1 id="memberHeroTitle">Source bulk stock &amp; close direct deals across India</h1>
+            <p>Compare supplier rates, message sellers directly in your floating inbox, or upload your own stock photo
+              to sell.</p>
+            <div class="hero-actions">
+              <button class="btn hero-primary" type="button" data-action="scroll-results">Browse Products</button>
+              <button class="btn hero-outline" type="button" data-action="open-listing">＋ Sell Your Stock</button>
+              <button class="btn hero-ghost" type="button" data-action="open-plans">👑 Verified Buyer Plans</button>
+            </div>
+          </div>
+          <div class="hero-media">
+            <img src="assets/cat-all.jpg" alt="Organized wholesale warehouse inventory ready for dispatch">
+            <div class="hero-caption">
+              <strong>Direct Supplier-to-Buyer</strong>
+              <span>Live prices · WhatsApp-style seller chat · Custom bulk quotes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Rail (Real-life photos) -->
+        <div class="cat-rail" role="group" aria-label="Product category">
+          <button class="cat-tile active" type="button" data-action="category" data-category="All" aria-pressed="true">
+            <span class="cat-thumb"><img src="assets/cat-all.jpg" alt=""></span><span>All Categories</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Beverages" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-beverages.jpg" alt=""></span><span>Beverages</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Food" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-food.jpg" alt=""></span><span>Food &amp; Grocery</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Packaging" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-packaging.jpg" alt=""></span><span>Packaging</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Delivery" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-delivery.jpg" alt=""></span><span>Delivery &amp;
+              Logistics</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Industrial" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-industrial.jpg" alt=""></span><span>Industrial &amp;
+              Safety</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Electronics"
+            aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-electronics.jpg" alt=""></span><span>Electrical &amp;
+              LED</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Fire Safety"
+            aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-firesafety.jpg" alt=""></span><span>Fire Safety</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Apparel" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-apparel.jpg" alt=""></span><span>Apparel &amp; Textiles</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Medical" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-medical.jpg" alt=""></span><span>Medical &amp; Hygiene</span>
+          </button>
+          <button class="cat-tile" type="button" data-action="category" data-category="Hardware" aria-pressed="false">
+            <span class="cat-thumb"><img src="assets/cat-hardware.jpg" alt=""></span><span>Hardware &amp; Tools</span>
+          </button>
+        </div>
+         <!-- ===== NEW: FRANCHISE & PARTNERS SECTION ===== -->
+<section class="franchise-welcome-section welcome-only" id="franchiseWelcomeSection">
+  <div class="section-head">
+    <div>
+      <h2>🤝 Franchise &amp; Partner Opportunities</h2>
+      <p class="muted">Start a franchise, find distributors, or rent warehouse space — across India</p>
+    </div>
+    <button class="btn secondary small" type="button" data-action="go-page" data-target="opportunities">View All →</button>
+  </div>
+
+  <!-- TABS -->
+  <div class="segmented" role="tablist" id="wfTabs">
+    <button type="button" class="wf-tab active" data-action="wf-tab" data-wfview="all" aria-pressed="true">All</button>
+    <button type="button" class="wf-tab" data-action="wf-tab" data-wfview="franchise" aria-pressed="false">🏪 Franchise</button>
+    <button type="button" class="wf-tab" data-action="wf-tab" data-wfview="distributor" aria-pressed="false">🚚 Distributor</button>
+    <button type="button" class="wf-tab" data-action="wf-tab" data-wfview="warehouse" aria-pressed="false">🏭 Warehouse</button>
+  </div>
+
+  <!-- CARDS GRID -->
+  <div class="products" id="wfFranchiseGrid"></div>
+</section>
+
+
+        <!-- Guest Search / Details Gate Banner -->
+        <div class="guest-gate-banner guest-only" id="guestGateBanner" hidden>
+          <div>
+            <strong>🔒 Sign up or log in to continue</strong>
+            <span id="guestGateText">Create a free account or use Sample User login to search full listings, see
+              wholesale prices, and contact suppliers.</span>
+          </div>
+          <div class="gg-actions">
+            <button class="btn small" type="button" data-action="open-auth" data-mode="signup">Sign Up</button>
+            <button class="btn secondary small" type="button" data-action="open-auth" data-mode="login">Login</button>
+            <button class="btn enquiry small" type="button" data-action="sample-login">Sample User</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Quick-Filter Pill Bar -->
+        <div class="results-section" id="resultsSection">
+          <div class="filter-bar">
+            <h2 class="h-results" id="resultHeading">All Products</h2>
+            <span class="result-pill" id="resultCount" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Quick filters">
+            <button class="filter-chip" id="verifiedChip" type="button" data-action="toggle-verified"
+              aria-pressed="false">
+              ✓ Verified only
+            </button>
+
+            <select id="typeFilter" class="filter-select" aria-label="Filter by seller type">
+              <option value="">All suppliers</option>
+              <option value="Manufacturer">Manufacturer</option>
+              <option value="Distributor">Distributor</option>
+              <option value="Warehouse">Warehouse</option>
+            </select>
+
+            <select id="priceFilter" class="filter-select auth-only" aria-label="Filter by price">
+              <option value="">Any price</option>
+              <option value="0-50">Up to ₹50</option>
+              <option value="0-150">Up to ₹150</option>
+              <option value="0-500">Up to ₹500</option>
+              <option value="500-999999">Above ₹500</option>
+            </select>
+
+            <select id="sortFilter" class="filter-select" aria-label="Sort results">
+              <option value="recommended">Sort: Recommended</option>
+              <option value="low" class="auth-only">Price: Low to High</option>
+              <option value="high" class="auth-only">Price: High to Low</option>
+              <option value="qty">Most Stock First</option>
+            </select>
+
+            <button class="link-btn" id="clearFiltersBtn" type="button" data-action="reset-filters" hidden>Clear
+              all</button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="products" id="productGrid"></div>
+      </section>
+
+      <!-- SAVED ITEMS -->
+      <section id="page-saved" class="page">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Saved Items</h2>
+              <p class="muted">Products you shortlisted to compare or make a deal later</p>
+            </div>
+            <button class="btn secondary" type="button" data-action="go-page" data-target="marketplace">Browse
+              Marketplace</button>
+          </div>
+
+          <!-- 👇 ADD THIS SEARCH BAR -->
+          <div class="stock-search-bar saved-search-bar" style="margin-bottom: 20px; max-width: 100%;">
+            <span class="hs-ico">⌕</span>
+            <input type="text" id="savedSearchInput" class="field"
+              placeholder="Search saved items by name, seller or city...">
+            <span class="stock-search-count" id="savedSearchCount"></span>
+          </div>
+          <!-- 👆 END SEARCH BAR -->
+
+          <div id="savedGrid" class="products"></div>
+        </div>
+      </section>
+
+      <!-- MY DEALS -->
+      <section class="page" id="page-deals">
+        <div class="section-head">
+          <div>
+            <h2>My Deals</h2>
+            <div class="muted">Make offers, negotiate prices, and confirm orders in one place</div>
+          </div>
+          <div class="stock-search-bar deals-search-bar">
+            <span class="hs-ico">⌕</span>
+            <input type="text" id="dealSearchInput" class="field"
+              placeholder="Search deals by product, seller, buyer or deal ID…">
+            <span class="stock-search-count" id="dealSearchCount"></span>
+          </div>
+          <button class="btn secondary" type="button" data-action="go-page" data-target="marketplace">＋ Find Products
+            for a Deal</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Deal view">
+          <button type="button" data-action="deal-tab" data-tab="received" aria-pressed="true">
+            Offers from Buyers <span class="tab-count" id="countReceivedDeals">0</span>
+          </button>
+          <button type="button" data-action="deal-tab" data-tab="sent" aria-pressed="false">
+            Deals I Made <span class="tab-count" id="countSentDeals">0</span>
+          </button>
+        </div>
+
+        <div id="dealsReceivedPanel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Offers received from buyers</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Deal ID</th>
+                  <th scope="col">Product</th>
+                  <th scope="col">Buyer</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Offer Price</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="receivedRows"></tbody>
+              <!-- <tbody id="ordersRows"></tbody> -->  <!-- 👈 THIS LINE IS CRITICAL -->
+            </table>
+          </div>
+        </div>
+
+        <div id="dealsSentPanel" hidden>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Deals I made</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Deal ID</th>
+                  <th scope="col">Product</th>
+                  <th scope="col">Seller</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Offer Price</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sentRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY STOCK -->
+      <section class="page" id="page-listings">
+        <div class="section-head">
+          <div>
+            <h2>My Stock</h2>
+            <div class="muted">Items you are selling on SignUpAlpha Network</div>
+          </div>
+          <div class="stock-search-bar">
+            <span class="hs-ico">⌕</span>
+            <input type="text" id="listingSearchInput" class="field"
+              placeholder="Search your products by name, city or category...">
+            <span class="stock-search-count" id="listingSearchCount"></span>
+          </div>
+          <button class="btn" type="button" data-action="open-listing">＋ Sell Stock</button>
+        </div>
+        <!--<div class="stock-notice" id="stockNotice" role="status" aria-live="polite" hidden>
+        <span class="sn-text" id="stockNoticeText"></span>
+        <div class="sn-actions">
+          <button class="btn secondary small" type="button" id="stockUndoBtn" data-action="undo-remove-listing" hidden>Undo</button>
+          <button class="close" type="button" data-action="dismiss-stock-notice" aria-label="Dismiss notification">×</button>
+        </div>
+      </div>-->
+        <div id="notificationStack" class="notification-stack"></div>
+        <div class="mini-stats" id="sellerMiniStats">
+          <div class="mini-stat"><span>Total Listed</span><strong id="statListings">0</strong></div>
+          <div class="mini-stat"><span>Live on Marketplace</span><strong id="statPublished">0</strong></div>
+          <div class="mini-stat"><span>Open Buyer Offers</span><strong id="statInquiries">0</strong></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="sr-only">My listed stock</caption>
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">City</th>
+                <th scope="col">Available</th>
+                <th scope="col">Price</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="listingRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FRANCHISE & PARTNERS -->
+      <section class="page" id="page-opportunities">
+        <div class="section-head">
+          <div>
+            <h2>Franchise &amp; Partners</h2>
+            <div class="muted">Start a brand franchise, or find distributor and warehouse partners</div>
+          </div>
+          <button class="btn" type="button" data-action="open-opportunity">＋ Post Opportunity</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Opportunity view">
+          <button type="button" data-action="opp-view" data-view="franchise" aria-pressed="true">Franchise
+            models</button>
+          <button type="button" data-action="opp-view" data-view="network" aria-pressed="false">Distributors &amp;
+            warehouses wanted</button>
+          <button type="button" data-action="opp-view" data-view="mine" aria-pressed="false">My posts &amp;
+            applications</button>
+        </div>
+
+        <div id="oppBrowse">
+          <div class="searchbar" role="search">
+            <input class="field" id="oppSearch" type="search" aria-label="Search opportunities"
+              placeholder="Search brand, company, category, city or area...">
+            <select class="field" id="oppCity" aria-label="Filter by city">
+              <option value="">All cities</option>
+            </select>
+            <button class="btn secondary" type="button" data-action="opp-reset">Reset</button>
+          </div>
+          <div class="section-head compact">
+            <h3 class="h-small" id="oppHeading">Franchise models</h3><span class="muted" id="oppCount" role="status"
+              aria-live="polite"></span>
+          </div>
+          <div class="products" id="oppGrid"></div>
+        </div>
+
+        <div id="oppMine" hidden>
+          <h3 class="table-title">My posts</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Opportunities I have posted</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Opportunity</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">City</th>
+                  <th scope="col">Applicants</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Status</th>
+                  
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="myPostRows"></tbody>
+            </table>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h3 class="table-title tight">Applicants for my posts</h3>
+              <div class="muted">Phone and email stay hidden until you accept an applicant</div>
+            </div>
+            <button class="btn secondary small" type="button" data-action="simulate-applicant">Simulate new applicant
+              (demo)</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Applicants for my opportunities</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Applicant</th>
+                  <th scope="col">Business</th>
+                  <th scope="col">For</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col">Message</th>
+                  <th scope="col">Date</th> 
+                  <th scope="col">Status</th>
+                  <th scope="col">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="applicantRows"></tbody>
+            </table>
+          </div>
+
+          <h3 class="table-title">My applications</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Opportunities I have applied to</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Application ID</th>
+                  <th scope="col">Opportunity</th>
+                  <th scope="col">Company</th>
+                  <th scope="col">City</th>
+                  <th scope="col">Sent</th>
+                  <th scope="col">Date</th> 
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="applicationRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="page" id="page-orders">
+        <div class="section-head">
+          <div>
+            <h2>Orders</h2>
+            <div class="muted">Confirmed deals and deliveries across your network</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="sr-only">Network orders</caption>
+            <thead>
+              <tr>
+                <th scope="col">Order ID</th>
+                <th scope="col">Product</th>
+                <th scope="col">Business</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Total</th>
+                <th scope="col">Order date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ordersRows"></tbody>
+            
+          </table>
+        </div>
+      </section>
+
+      <!-- BUSINESS PROFILE & USER VERIFICATION -->
+      <section class="page" id="page-business">
+        <div class="section-head">
+          <div>
+            <h2>Profile &amp; Verification</h2>
+            <div class="muted">Manage your business details, verify your email, and track trust progress</div>
+          </div>
+          <div class="profile-head-actions">
+            <span class="status pending" id="profileVerifyStatusPill">50% Verified</span>
+            <button class="btn small" type="button" id="editProfileBtn" data-action="toggle-profile-edit">✏️ Edit
+              Profile</button>
+            <button class="btn secondary small" type="button" data-action="open-emails">✉️ Sent Emails</button>
+            <button class="btn secondary small" type="button" data-action="logout">Log out</button>
+          </div>
+        </div>
+
+        <div class="layout-two">
+          <div class="panel">
+            <div class="panel-head-row">
+              <h3>Business &amp; Contact Details</h3>
+              <span class="status blue" id="profileModeBadge">View mode</span>
+            </div>
+
+            <!-- Read-Only Summary View -->
+            <div id="profileReadView" class="profile-read-grid">
+              <div class="pr-item"><span>Full Name</span><b id="prOwner">—</b></div>
+              <div class="pr-item"><span>Business Name</span><b id="prName">—</b></div>
+              <div class="pr-item"><span>Business Type</span><b id="prType">—</b></div>
+              <div class="pr-item"><span>City &amp; State</span><b id="prLocation">—</b></div>
+              <div class="pr-item"><span>Mobile Number</span><b id="prPhone">—</b></div>
+              <div class="pr-item"><span>Email Address</span><b id="prEmail">—</b></div>
+              <div class="pr-item"><span>GSTIN / Trade ID</span><b id="prGst">—</b></div>
+              <div class="pr-item"><span>Active Plan</span><b id="prPlan">Standard Free</b></div>
+              <div class="pr-item full"><span>About Business</span><b id="prDesc">—</b></div>
+            </div>
+
+            <!-- Edit Profile Form (Shown when clicking Edit Profile) -->
+            <form id="profileForm" hidden>
+              <div class="form-grid">
+                <div class="form-group"><label for="profOwner">Your full name</label><input class="field" id="profOwner"
+                    name="owner" maxlength="80"></div>
+                <div class="form-group"><label for="profName">Business name *</label><input class="field" id="profName"
+                    name="name" maxlength="80" required></div>
+                <div class="form-group"><label for="profType">Business type</label>
+                  <select class="field" id="profType" name="type">
+                    <option>Retailer / Buyer</option>
+                    <option>Warehouse</option>
+                    <option>Distributor</option>
+                    <option>Manufacturer</option>
+                    <option>Both</option>
+                  </select></div>
+                <div class="form-group"><label for="profCity">City *</label><input class="field" id="profCity"
+                    name="city" maxlength="60"></div>
+                <div class="form-group"><label for="profPhone">Mobile number (10 digits)</label><input class="field"
+                    id="profPhone" name="phone" type="tel" maxlength="15" placeholder="e.g. 9823011223"></div>
+                <div class="form-group"><label for="profEmail">Business email</label><input class="field" id="profEmail"
+                    name="email" type="email" maxlength="80" placeholder="e.g. orders@company.in"></div>
+                <div class="form-group"><label for="profGst">GSTIN / Trade ID</label><input class="field" id="profGst"
+                    name="gst" maxlength="20" placeholder="e.g. 27AABCU9603R1ZM"></div>
+                <div class="form-group"><label for="profState">State</label><input class="field" id="profState"
+                    name="state" maxlength="60"></div>
+                <div class="form-group full"><label for="profDesc">About your business</label><textarea class="field"
+                    id="profDesc" name="description" rows="2" maxlength="500"
+                    placeholder="Tell suppliers or buyers what you trade in"></textarea></div>
+              </div>
+              <p class="help">Saving changes sends an email confirmation and updates your Verification Progress.</p>
+              <div class="modal-actions">
+                <button class="btn secondary" type="button" data-action="cancel-profile-edit">Cancel</button>
+                <button class="btn" type="submit">Save Profile Changes</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="verify-panel-head">
+              <h3>User Verification Progress</h3>
+              <strong class="verify-percent-big" id="profileVerifyPercent">50%</strong>
+            </div>
+            <div class="verify-bar large" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+              id="profileVerifyBarWrap">
+              <div class="verify-bar-fill" id="profileVerifyBar" style="width:50%"></div>
+            </div>
+            <p class="muted" id="profileVerifySubtitle">Complete the remaining steps below to earn full Verified status.
+            </p>
+
+            <ul class="verify-checklist" id="profileVerifyChecklist"></ul>
+
+            <!-- Email Verification Box inside Profile -->
+            <div class="email-verify-box" id="profileEmailVerifyBox">
+              <div class="evb-head">
+                <strong>Email Verification</strong>
+                <span class="status" id="profileEmailStatus">✓ Verified</span>
+              </div>
+              <p class="muted" id="profileEmailHint">Your email receives automatic alerts for every deal, listing
+                update, and profile change.</p>
+              <div class="evb-controls" id="profileEmailVerifyControls" hidden>
+                <div class="evb-row">
+                  <button class="btn secondary small" type="button" data-action="send-profile-verify"
+                    id="profSendVerifyBtn">Send Verification Email</button>
+                  <span class="muted" id="profVerifyCodeHint"></span>
+                </div>
+                <div class="evb-row" id="profVerifyInputRow" hidden>
+                  <input class="field" id="profVerifyCodeInput" type="text" inputmode="numeric" maxlength="6"
+                    placeholder="Enter 6-digit code">
+                  <button class="btn small" type="button" data-action="confirm-profile-verify">Verify Email</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="crown-plan-card" id="profileCrownCard">
+              <div class="cpc-top">
+                <span class="cpc-crown">👑</span>
+                <div>
+                  <strong id="profilePlanTitle">No Verified Buyer Plan Active</strong>
+                  <small id="profilePlanSub">Get a Crown badge to unlock priority supplier trust &amp; instant
+                    chat</small>
+                </div>
+              </div>
+              <button class="btn enquiry small" type="button" data-action="open-plans" id="profilePlanBtn">View 3 Crown
+                Plans</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FLOATING RIGHT-SIDE MESSAGE INBOX (Only visible when logged in) -->
+  <section class="floating-inbox auth-only" id="floatingInbox" aria-label="Message Inbox">
+    <button class="inbox-launcher" id="inboxLauncher" type="button" data-action="toggle-inbox">
+      <span class="online-dot" aria-hidden="true"></span>
+      <span class="il-title">💬 Messages</span>
+      <span class="il-preview" id="inboxLauncherPreview">Chat with suppliers</span>
+      <span class="il-unread" id="inboxUnreadBadge" hidden>0</span>
+      <span class="il-chevron" aria-hidden="true">▴</span>
+    </button>
+
+    <div class="inbox-window" id="inboxWindow" hidden>
+      <div class="wa-shell">
+        <!-- Left: Conversation list -->
+        <div class="wa-sidebar" id="waSidebar">
+          <div class="wa-sidebar-head">
+            <strong>Inbox</strong>
+            <div class="wa-sidebar-actions">
+              <button type="button" class="wa-icon-btn" data-action="toggle-inbox"
+                aria-label="Minimize inbox">▾</button>
+            </div>
+          </div>
+          <div class="wa-search-wrap">
+            <input type="search" id="chatSearchInput" placeholder="Search chats..." aria-label="Search conversations">
+          </div>
+          <div class="wa-thread-list" id="chatThreadList"></div>
+        </div>
+
+        <!-- Right: WhatsApp-style active chat -->
+        <div class="wa-chat-pane" id="waChatPane">
+          <div class="wa-chat-header" id="waChatHeader">
+            <button type="button" class="wa-back-btn" data-action="chat-back" aria-label="Back to chats">←</button>
+            <div class="wa-avatar" id="waActiveAvatar">AP</div>
+            <div class="wa-peer-info">
+              <strong id="waActiveName">Select a seller</strong>
+              <small id="waActiveStatus">Online · Typical reply &lt; 5 min</small>
+            </div>
+            <button type="button" class="wa-icon-btn light" data-action="toggle-inbox"
+              aria-label="Minimize chat">×</button>
+          </div>
+
+          <div class="wa-product-banner" id="waProductBanner" hidden>
+            <span id="waProductRef"></span>
+          </div>
+
+          <div class="wa-messages" id="waMessages"></div>
+
+          <div class="wa-quick-replies" id="waQuickReplies">
+            <button type="button" data-action="quick-chat" data-text="Is bulk stock ready for dispatch?">Stock
+              ready?</button>
+            <button type="button" data-action="quick-chat" data-text="Please share your best wholesale rate.">Best
+              rate?</button>
+            <button type="button" data-action="quick-chat" data-text="Do you provide GST invoice and transport?">GST
+              &amp; delivery?</button>
+          </div>
+
+          <form class="wa-composer" id="waChatForm">
+            <input type="text" id="waMessageInput" placeholder="Type a message..." autocomplete="off" maxlength="400"
+              required>
+            <button type="submit" aria-label="Send message">➤</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE BOTTOM BAR (Only visible after login on phones) -->
+  <nav class="mobile-bottom-nav auth-only" aria-label="Mobile navigation">
+    <button type="button" class="mb-item active" data-page="marketplace" data-action="go-page"
+      data-target="marketplace">
+      <span class="mb-ico">▦</span><span>Home</span>
+    </button>
+    <button type="button" class="mb-item" data-page="deals" data-action="go-page" data-target="deals">
+      <span class="mb-ico">🤝</span><span>Deals</span>
+      <span class="mb-badge" id="badgeDealsMobile" hidden>0</span>
+    </button>
+    <button type="button" class="mb-item mb-sell" data-action="open-listing">
+      <span class="mb-ico">＋</span><span>Sell</span>
+    </button>
+    <button type="button" class="mb-item" data-action="toggle-inbox">
+      <span class="mb-ico">💬</span><span>Chat</span>
+      <span class="mb-badge" id="badgeChatMobile" hidden>0</span>
+    </button>
+    <button type="button" class="mb-item" data-action="toggle-rail">
+      <span class="mb-ico">☰</span><span>Menu</span>
+    </button>
+  </nav>
+
+  <!-- ============ DIALOGS ============ -->
+  <!-- LOGIN / SIGN UP + EMAIL VERIFICATION -->
+
+  <dialog id="authDialog" aria-labelledby="authDialogTitle">
+    <div class="auth-shell">
+      <!-- LEFT: Brand panel (changes per mode) -->
+      <aside class="auth-brand" id="authBrandPanel">
+        <div class="auth-brand-inner">
+          <div class="auth-brand-logo">α</div>
+          <h2 id="authBrandTitle">Welcome back 👋</h2>
+          <p id="authBrandSubtitle">Log in to continue your wholesale journey with verified suppliers across India.</p>
+          <ul class="auth-benefits" id="authBenefits">
+            <li>✓ Live wholesale prices</li>
+            <li>✓ Direct seller contacts</li>
+            <li>✓ WhatsApp-style chat inbox</li>
+          </ul>
+          <div class="auth-brand-footer">
+            <span>Trusted by 10,000+ Indian businesses</span>
+            <div class="auth-brand-dots"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Form panel -->
+      <section class="auth-form-panel">
+        <button class="auth-close" type="button" data-action="close-dialog" aria-label="Close">✕</button>
+
+        <!-- Tab switcher -->
+        <div class="auth-tabs">
+          <button type="button" id="authTabLogin" class="auth-tab active" data-action="auth-tab" data-mode="login">
+            <span class="tab-ico">🔑</span> Login
+          </button>
+          <button type="button" id="authTabSignup" class="auth-tab" data-action="auth-tab" data-mode="signup">
+            <span class="tab-ico">✨</span> Sign Up
+          </button>
+        </div>
+
+        <!-- STEP 1: Form -->
+        <div id="authFormStep">
+          <!--<h1 id="authDialogTitle" class="auth-heading">Welcome back</h1>-->
+          <h1 id="authTitle" class="auth-heading">Welcome back</h1>
+          <p id="authSubheading" class="auth-subheading">Enter your credentials to unlock the marketplace</p>
+
+          <form id="authForm" class="auth-form" autocomplete="on">
+            <input type="hidden" name="mode" id="authModeInput" value="login">
+
+            <!-- SIGNUP-ONLY FIELDS (hidden during login) -->
+            <div id="signupOnlyFields" class="signup-fields" hidden>
+              <div class="auth-row">
+                <div class="form-group">
+                  <label for="authFullName">Your full name *</label>
+                  <input class="field" id="authFullName" name="fullName" type="text" placeholder="e.g. Amit Sharma"
+                    autocomplete="name">
+                </div>
+                <div class="form-group">
+                  <label for="authBusinessName">Business name *</label>
+                  <input class="field" id="authBusinessName" name="businessName" type="text"
+                    placeholder="e.g. Sharma Enterprises" autocomplete="organization">
+                </div>
+              </div>
+              <div class="auth-row">
+                <div class="form-group">
+                  <label for="authCity">City *</label>
+                  <input class="field" id="authCity" name="city" type="text" placeholder="e.g. Pune"
+                    autocomplete="address-level2">
+                </div>
+                <div class="form-group">
+                  <label for="authBizType">Business type</label>
+                  <select class="field" id="authBizType" name="bizType">
+                    <option>Retailer / Buyer</option>
+                    <option>Distributor</option>
+                    <option>Warehouse</option>
+                    <option>Manufacturer</option>
+                    <option>Both</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- SHARED FIELDS -->
+            <div class="form-group">
+              <label id="authContactLabel" for="authContact">Mobile number or email *</label>
+              <input class="field" id="authContact" name="contact" type="text" placeholder="e.g. sales@business.in"
+                autocomplete="email" required>
+            </div>
+
+            <div class="form-group">
+              <label for="authPassword">Password *</label>
+              <div class="field-wrap">
+                <input class="field" id="authPassword" name="password" type="password" placeholder="Enter password"
+                  autocomplete="current-password" required>
+                <button type="button" class="pw-toggle" data-action="toggle-pw" aria-label="Show password">👁</button>
+              </div>
+            </div>
+
+            <!-- LOGIN-ONLY EXTRAS -->
+            <div id="loginOnlyExtras" class="login-extras">
+              <label class="remember-row">
+                <input type="checkbox" id="authRemember"> <span>Remember me for 7 days</span>
+              </label>
+              <a href="#" class="forgot-link" data-action="toast" data-message="Password reset coming soon!">Forgot
+                password?</a>
+            </div>
+
+            <div id="authError" class="auth-error" hidden></div>
+
+            <button class="btn auth-submit" id="authSubmitBtn" type="submit">Login & Unlock Marketplace</button>
+
+            <div class="auth-divider"><span>or</span></div>
+
+            <button type="button" class="btn secondary auth-sample-btn" data-action="sample-login">
+              ⚡ Quick Demo — IWord tech
+            </button>
+
+            <p class="auth-switch-hint" id="authSwitchHint">
+              New to SignUpAlpha?
+              <button type="button" class="link-btn" data-action="auth-tab" data-mode="signup">Create free account
+                →</button>
+            </p>
+          </form>
+        </div>
+
+        <!-- STEP 2: Email Verify -->
+        <div id="authVerifyStep" class="auth-verify" hidden>
+          <div class="verify-visual">
+            <div class="verify-icon">✉️</div>
+            <h2>Verify your email</h2>
+            <p>We sent a 6-digit code to <strong id="verifyTargetEmail">you@business.in</strong></p>
+          </div>
+          <form id="authVerifyForm" class="auth-form">
+            <div class="verify-code-box">
+              <input class="field verify-input" id="verifyCodeInput" name="code" type="text" maxlength="6"
+                inputmode="numeric" placeholder="000000" autocomplete="one-time-code" required>
+              <div class="verify-demo">
+                <span>Demo code:</span>
+                <code id="demoCodeValue">------</code>
+              </div>
+            </div>
+            <div id="verifyError" class="auth-error" hidden></div>
+            <button class="btn auth-submit" type="submit">Verify & Continue</button>
+            <button type="button" class="btn secondary" data-action="back-to-auth">← Back to form</button>
+            <p class="resend-row">
+              Didn't receive it?
+              <button type="button" class="link-btn" id="resendCodeBtn" data-action="resend-verify-email">Send / Resend
+                Email</button>
+              <span id="resendStatusText" class="muted"></span>
+            </p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- VERIFIED BUYER CROWN PLANS (3 Demo Plans) -->
+  <dialog id="plansDialog" aria-labelledby="plansTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2 id="plansTitle">👑 Become a Verified Buyer</h2>
+        <button class="close" type="button" data-action="close-dialog" aria-label="Close dialog">×</button>
+      </div>
+      <p class="muted plans-intro">Choose a demo subscription plan to display a <strong>Verified Buyer Crown</strong> on
+        your profile and seller chats, and boost your verification progress.</p>
+
+      <div class="plans-grid" id="plansGrid">
+        <article class="plan-card">
+          <div class="plan-crown">👑</div>
+          <span class="plan-tier">Starter Trust</span>
+          <h3>Silver Crown</h3>
+          <div class="plan-price"><strong>₹499</strong><span>/ month</span></div>
+          <ul>
+            <li>✓ Silver Verified Buyer Crown badge</li>
+            <li>✓ Direct seller mobile numbers unlocked</li>
+            <li>✓ Up to 25 wholesale deal offers / mo</li>
+          </ul>
+          <button type="button" class="btn secondary" data-action="select-plan" data-plan="Silver Crown">Choose
+            Silver</button>
+        </article>
+
+        <article class="plan-card popular">
+          <span class="plan-badge">Most Popular</span>
+          <div class="plan-crown">👑</div>
+          <span class="plan-tier">Best for Regular Buyers</span>
+          <h3>Gold Crown</h3>
+          <div class="plan-price"><strong>₹1,299</strong><span>/ month</span></div>
+          <ul>
+            <li>✓ Gold Verified Buyer Crown badge</li>
+            <li>✓ Unlimited WhatsApp-style seller chats</li>
+            <li>✓ Priority quote responses &amp; GST support</li>
+          </ul>
+          <button type="button" class="btn" data-action="select-plan" data-plan="Gold Crown">Choose Gold</button>
+        </article>
+
+        <article class="plan-card">
+          <div class="plan-crown">👑</div>
+          <span class="plan-tier">High-Volume Sourcing</span>
+          <h3>Platinum Crown</h3>
+          <div class="plan-price"><strong>₹2,999</strong><span>/ month</span></div>
+          <ul>
+            <li>✓ Platinum Enterprise Crown badge</li>
+            <li>✓ Multi-city bulk &amp; franchise priority</li>
+            <li>✓ Instant +25% verification boost</li>
+          </ul>
+          <button type="button" class="btn secondary" data-action="select-plan" data-plan="Platinum Crown">Choose
+            Platinum</button>
+        </article>
+      </div>
+      <p class="help">Demo subscriptions only — activates immediately in this session with no payment required.</p>
+    </div>
+  </dialog>
+
+  <!-- SELL STOCK -->
+  <dialog id="listingDialog" class="modal modal-lg">
+  <div class="lf-shell">
+    <!-- HEADER -->
+    <div class="lf-header">
+      <div class="lf-header-icon">📦</div>
+      <div>
+        <h3 class="lf-title" id="listingTitle">Post Product to Sell</h3>
+        <p class="lf-subtitle">List your stock on the marketplace — buyers see it instantly</p>
+      </div>
+      <button class="modal-close" type="button" data-action="close-dialog" aria-label="Close">✕</button>
+    </div>
+
+    <div class="lf-body">
+      <!-- LEFT: FORM -->
+      <form id="listingForm" class="lf-form" novalidate>
+        <input type="hidden" id="lfEditId" name="editId" value="">
+        <div class="lf-error" id="listingError" hidden></div>
+
+        <!-- SECTION 1: PHOTO -->
+        <div class="lf-section">
+          <div class="lf-section-head">
+            <span class="lf-num">1</span>
+            <div><h4>Product Photo</h4><p>Real photos get 3× more inquiries</p></div>
+          </div>
+          <div class="lf-dropzone" id="lfDropzone" tabindex="0">
+            <div id="lfPlaceholder">
+              <div class="lf-dz-icon">📷</div>
+              <div class="lf-dz-title">Click or drag &amp; drop a photo</div>
+              <div class="lf-dz-hint">JPG · PNG · WEBP — max 5 MB</div>
+            </div>
+            <div id="lfPreviewBox" hidden>
+              <img id="lfPreviewImg" src="" alt="Product preview">
+              <div class="lf-dz-actions">
+                <button type="button" class="lf-chip" data-action="pick-photo">Change Photo</button>
+                <button type="button" class="lf-chip danger" data-action="remove-photo">Remove</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="lfImage" accept="image/*" hidden>
+        </div>
+
+        <!-- SECTION 2: BASICS -->
+        <div class="lf-section lf-grid-2">
+          <div class="lf-section-head">
+            <span class="lf-num">2</span>
+            <div><h4>Product Basics</h4><p>What are you selling?</p></div>
+          </div>
+          <div class="lf-field lf-span2">
+            <label for="lfName">Product name <span class="req">*</span></label>
+            <input class="lf-input" id="lfName" name="name" placeholder="e.g. 500ml Virgin PET Bottles (Clear)" required>
+          </div>
+          <div class="lf-field">
+            <label for="lfCategory">Category <span class="req">*</span></label>
+            <select class="lf-input" id="lfCategory" name="category">
+              <option>Beverages</option><option>Food</option><option>Packaging</option>
+              <option>Delivery</option><option>Industrial</option><option>Electronics</option>
+              <option>Fire Safety</option><option>Apparel</option><option>Medical</option><option>Hardware</option>
+            </select>
+          </div>
+          <div class="lf-field">
+            <label for="lfSellerType">You are a <span class="req">*</span></label>
+            <select class="lf-input" id="lfSellerType" name="sellerType">
+              <option>Manufacturer</option><option>Distributor</option><option>Warehouse</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SECTION 3: PRICING -->
+        <div class="lf-section lf-grid-2">
+          <div class="lf-section-head">
+            <span class="lf-num">3</span>
+            <div><h4>Pricing &amp; Stock</h4><p>Set your wholesale rate</p></div>
+          </div>
+          <div class="lf-field">
+            <label for="lfPrice">Price per unit (₹) <span class="req">*</span></label>
+            <div class="lf-input-wrap"><span class="lf-prefix">₹</span>
+              <input class="lf-input" id="lfPrice" name="price" type="number" min="0" step="0.01" placeholder="125" required>
+            </div>
+          </div>
+          <div class="lf-field">
+            <label for="lfQty">Available stock <span class="req">*</span></label>
+            <input class="lf-input" id="lfQty" name="qty" type="number" min="1" placeholder="500" required>
+          </div>
+          <div class="lf-field">
+            <label for="lfUnit">Sold by <span class="req">*</span></label>
+            <select class="lf-input" id="lfUnit" name="unit">
+              <option>Units</option><option>Pieces</option><option>Cartons</option>
+              <option>Boxes</option><option>Kg</option><option>Tonnes</option><option>Pallets</option><option>Pairs</option><option>Rolls</option><option>Packs</option>
+            </select>
+          </div>
+          <div class="lf-field">
+            <label for="lfMoq">Minimum order qty</label>
+            <input class="lf-input" id="lfMoq" name="moq" type="number" min="1" placeholder="25">
+          </div>
+        </div>
+
+        <!-- SECTION 4: LOGISTICS -->
+        <div class="lf-section lf-grid-2">
+          <div class="lf-section-head">
+            <span class="lf-num">4</span>
+            <div><h4>Location &amp; Delivery</h4><p>Where &amp; how fast</p></div>
+          </div>
+          <div class="lf-field">
+            <label for="lfCity">City <span class="req">*</span></label>
+            <input class="lf-input" id="lfCity" name="city" placeholder="e.g. Nagpur" required>
+          </div>
+          <div class="lf-field">
+            <label for="lfDispatch">Dispatch time</label>
+            <input class="lf-input" id="lfDispatch" name="dispatch" placeholder="e.g. Within 24 hrs">
+          </div>
+        </div>
+
+        <!-- SECTION 5: DETAILS -->
+        <div class="lf-section">
+          <div class="lf-section-head">
+            <span class="lf-num">5</span>
+            <div><h4>Specifications</h4><p>Help buyers make a decision</p></div>
+          </div>
+          <div class="lf-field lf-span2">
+            <label for="lfDesc">Material, grade, packing, delivery terms…</label>
+            <textarea class="lf-input lf-textarea" id="lfDesc" name="description" rows="3" placeholder="Material, grade, packing details, delivery terms…"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <!-- RIGHT: LIVE PREVIEW -->
+      <aside class="lf-preview-col">
+        <div class="lf-preview-label">👁 Buyer sees this</div>
+        <article class="product-card lf-live-card">
+          <div class="product-art">
+            <img id="pvImg" src="assets/cat-all.jpg" alt="">
+            <span class="category-pill" id="pvCat">Category</span>
+            <span class="verified-badge">Verified</span>
+          </div>
+          <div class="product-body">
+            <h3 class="product-title" id="pvName">Your product name</h3>
+            <div class="price-row"><span class="price" id="pvPrice">₹0</span><span class="price-unit" id="pvUnit">/ unit</span></div>
+            <div class="min-order" id="pvMoq">Min. order: —</div>
+            <div class="seller-block">
+              <div class="seller-row"><span class="seller-name" id="pvSeller">Your Business</span><span class="seller-city" id="pvCity">—</span></div>
+              <div class="seller-trust-line"><span class="seller-rating">4.9 star</span><span id="pvType">Distributor</span></div>
+            </div>
+            <div class="product-actions"><button class="btn enquiry" type="button" disabled>Make a Deal</button></div>
+          </div>
+        </article>
+        <div class="lf-completeness"><span id="pvPct">0%</span> complete</div>
+        <div class="lf-bar"><i id="pvBar" style="width:0%"></i></div>
+      </aside>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="lf-footer">
+      <button class="btn secondary" type="button" data-action="close-dialog">Cancel</button>
+      <button id="listingSubmitBtn" class="btn lf-publish" type="submit" form="listingForm">
+  <span class="lf-pub-ico">🚀</span> Publish Product
+</button>
+    </div>
+  </div>
+</dialog>
+
+  <!-- MAKE A DEAL -->
+  <dialog id="inquiryDialog" aria-labelledby="inquiryDialogTitle">
+    <div class="modal">
+      <!-- Product preview header -->
+      <div class="deal-product-header">
+        <div class="deal-product-thumb">
+          <img id="ifProductImage" src="" alt="Product">
+        </div>
+        <div class="deal-product-info">
+          <h3 id="ifProductLabel">Product name</h3>
+          <div class="deal-product-seller"><strong id="ifSellerLabel">Seller</strong></div>
+          <div class="muted" style="font-size:11px" id="ifQtyHelp">—</div>
+        </div>
+        <div class="deal-product-price">
+          <span id="ifListedPrice">₹0</span>
+          <small>listed / unit</small>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="deal-body">
+        <form id="inquiryForm" autocomplete="off">
+          <input type="hidden" name="productId" id="ifProductId">
+
+          <div class="deal-section-title">📦 Order Details</div>
+
+          <div class="deal-input-grid">
+            <div class="deal-field">
+              <label for="ifQty">Quantity <span class="req">*</span></label>
+              <input class="field" id="ifQty" name="qty" type="number" min="1" required placeholder="e.g. 100">
+              <div class="help-text">Min. <span id="ifMinQty">1</span> · <span class="avail" id="ifAvailQty">—</span>
+                available</div>
+            </div>
+            <div class="deal-field">
+              <label for="ifOfferPrice">Your offer (₹ / unit)</label>
+              <input class="field" id="ifOfferPrice" name="offerPrice" type="number" step="0.01" min="0.01"
+                placeholder="Leave blank for listed price">
+              <div class="help-text">Optional — negotiate a bulk rate</div>
+              <div id="ifPriceCompare" class="price-compare" hidden>
+                💰 You save <span class="save" id="ifSavings">₹0</span> per unit
+              </div>
+            </div>
+          </div>
+
+          <div class="deal-total-card">
+            <div class="deal-total-label">
+              <div class="ico">💵</div>
+              <div>
+                <div>Estimated Deal Total</div>
+                <div style="font-size:10px;font-weight:600;opacity:0.8" id="ifTotalBreakdown">—</div>
+              </div>
+            </div>
+            <div class="deal-total-value">
+              <span id="ifDealTotal">₹0</span>
+              <small>incl. GST estimate</small>
+            </div>
+          </div>
+
+          <div class="deal-note">
+            <div class="deal-section-title">💬 Note to Seller</div>
+            <textarea class="field" id="ifMessage" name="message" rows="3" maxlength="400"
+              placeholder="Delivery city, preferred date, GST invoice needed, or any question..."></textarea>
+          </div>
+
+          <div id="inquiryError" class="form-error" hidden></div>
+
+          <div class="deal-actions">
+            <button class="btn btn-cancel" type="button" data-action="close-dialog">Cancel</button>
+            <button class="btn btn-submit" type="submit">🚀 Send Deal Offer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DEAL ROOM -->
+  <dialog id="dealRoomDialog" aria-labelledby="dealRoomTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2 id="dealRoomTitle">Deal Room</h2>
+        <button class="close" type="button" data-action="close-dialog" aria-label="Close dialog">×</button>
+      </div>
+      <div id="dealRoomBody"></div>
+    </div>
+  </dialog>
+
+  <!-- POST OPPORTUNITY -->
+   <dialog id="franchiseDetailsDialog">
+  <div class="modal modal-wide">
+    <div class="fd-header">
+      <img id="fdImage" src="" alt="">
+      <div class="fd-header-overlay">
+        <h2 id="fdTitle"></h2>
+        <p id="fdCompany"></p>
+      </div>
+      <button class="close" type="button" data-action="close-dialog" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.9);">✕</button>
+    </div>
+    <div class="fd-body">
+      <div class="fd-metrics-grid">
+        <div class="fd-metric-box">
+          <div class="icon">💰</div>
+          <span class="val" id="fdInvest"></span>
+          <span class="label">Investment</span>
+        </div>
+        <div class="fd-metric-box">
+          <div class="icon">📏</div>
+          <span class="val" id="fdSpace"></span>
+          <span class="label">Space</span>
+        </div>
+        <div class="fd-metric-box">
+          <div class="icon">📍</div>
+          <span class="val" id="fdCity"></span>
+          <span class="label">Location</span>
+        </div>
+        <div class="fd-metric-box">
+          <div class="icon">📄</div>
+          <span class="val" id="fdTerms"></span>
+          <span class="label">Key Terms</span>
+        </div>
+      </div>
+      <h4 class="fd-section-title">About this opportunity</h4>
+      <p class="fd-description" id="fdDesc"></p>
+      <div class="fd-actions">
+        <button class="btn secondary" type="button" data-action="download-brochure" id="fdBrochureBtn">Download Brochure</button>
+        <button class="btn enquiry" type="button" data-action="apply" id="fdApplyBtn">Apply Now</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="opportunityDialog">
+  <div class="modal modal-wide opp-modal">
+    <div class="opp-modal-header">
+      <div class="opp-header-icon">🤝</div>
+      <div>
+        <h2 id="opportunityTitle">Post a partner opportunity</h2>
+        <p class="opp-subtitle">Start a brand franchise, or find distributor and warehouse partners</p>
+      </div>
+      <button class="close" type="button" data-action="close-dialog" aria-label="Close">✕</button>
+    </div>
+
+    <form id="opportunityForm" class="opp-form">
+      <input type="hidden" name="editId" id="ofEditId" value="">
+
+      <!-- SECTION 1: Opportunity Type -->
+      <div class="opp-section">
+        <div class="opp-section-head">
+          <span class="opp-section-num">1</span>
+          <div>
+            <h4 class="opp-section-title">What are you looking for?</h4>
+            <p class="opp-section-desc">Choose the type of partnership you want to create</p>
+          </div>
+        </div>
+        <div class="opp-type-grid">
+          <label class="opp-type-card" data-kind="franchise">
+            <input type="radio" name="kind" value="franchise" checked>
+            <span class="opp-type-icon">🏪</span>
+            <strong>Franchise Model</strong>
+            <span>Offer my brand's franchise</span>
+          </label>
+          <label class="opp-type-card" data-kind="distributor">
+            <input type="radio" name="kind" value="distributor">
+            <span class="opp-type-icon">🚚</span>
+            <strong>Distributor Wanted</strong>
+            <span>Appoint a local distributor</span>
+          </label>
+          <label class="opp-type-card" data-kind="warehouse">
+            <input type="radio" name="kind" value="warehouse">
+            <span class="opp-type-icon">🏭</span>
+            <strong>Warehouse Partner</strong>
+            <span>Rent or partner for space</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Basic Details -->
+      <div class="opp-section">
+        <div class="opp-section-head">
+          <span class="opp-section-num">2</span>
+          <div>
+            <h4 class="opp-section-title">Basic Details</h4>
+            <p class="opp-section-desc">Tell us about your opportunity</p>
+          </div>
+        </div>
+
+        <div class="opp-field full">
+          <label>Title <span class="req">*</span></label>
+          <input class="field" name="title" maxlength="100" placeholder="e.g. FreshBite Café franchise" required>
+        </div>
+
+        <div class="opp-field-row">
+          <div class="opp-field">
+            <label>Category <span class="req">*</span></label>
+            <select class="field" name="category" required>
+              <option value="Food & Grocery">Food & Grocery</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Packaging">Packaging</option>
+              <option value="Delivery & Logistics">Delivery & Logistics</option>
+              <option value="Industrial">Industrial & Safety</option>
+              <option value="Electronics">Electrical & LED</option>
+              <option value="Fire Safety">Fire Safety</option>
+              <option value="Apparel">Apparel & Textiles</option>
+              <option value="Medical">Medical & Hygiene</option>
+              <option value="Hardware">Hardware & Tools</option>
+              <option value="Retail">Retail</option>
+            </select>
+          </div>
+          <div class="opp-field">
+            <label>City <span class="req">*</span></label>
+            <input class="field" name="city" placeholder="e.g. Nagpur" required>
+          </div>
+        </div>
+
+        <div class="opp-field full">
+          <label>Area / territory</label>
+          <input class="field" name="area" placeholder="e.g. MIDC Butibori">
+        </div>
+      </div>
+
+      <!-- SECTION 3: Investment & Space -->
+      <div class="opp-section">
+        <div class="opp-section-head">
+          <span class="opp-section-num">3</span>
+          <div>
+            <h4 class="opp-section-title">Investment & Requirements</h4>
+            <p class="opp-section-desc">Financial details and space needed</p>
+          </div>
+        </div>
+
+        <div class="opp-field-row">
+          <div class="opp-field">
+            <label>Investment from (₹ lakh)</label>
+            <input class="field" name="investMin" type="number" min="0" step="0.1" placeholder="e.g. 5">
+          </div>
+          <div class="opp-field">
+            <label>Investment up to (₹ lakh)</label>
+            <input class="field" name="investMax" type="number" min="0" step="0.1" placeholder="e.g. 10">
+          </div>
+        </div>
+
+        <div class="opp-field full" id="ofSpaceGroup" hidden>
+          <label>Warehouse space needed (sq ft) <span class="req">*</span></label>
+          <input class="field" name="space" type="number" min="0" placeholder="e.g. 10000">
+          <small class="opp-hint">Only required for warehouse partnership posts</small>
+        </div>
+      </div>
+
+      <!-- SECTION 4: Terms & Description -->
+      <div class="opp-section">
+        <div class="opp-section-head">
+          <span class="opp-section-num">4</span>
+          <div>
+            <h4 class="opp-section-title">Terms & Description</h4>
+            <p class="opp-section-desc">Key terms and what makes this a good partnership</p>
+          </div>
+        </div>
+
+        <div class="opp-field full">
+          <label>Key terms <span class="req">*</span></label>
+          <input class="field" name="terms" maxlength="200" placeholder="e.g. Royalty 6% of sales, Dealer margin 14-18%" required>
+        </div>
+
+        <div class="opp-field full">
+          <label>About the opportunity</label>
+          <textarea class="field opp-textarea" name="description" rows="4" maxlength="500" placeholder="Share what makes this a good partnership..."></textarea>
+          <small class="opp-hint"><span id="oppDescCount">0</span> / 500 characters</small>
+        </div>
+      </div>
+      <!-- SECTION 5: Media (Image OR Video) -->
+<!-- SECTION 5: Media (Image or Video) -->
+<div class="opp-section">
+  <div class="opp-section-head">
+    <span class="opp-section-num">5</span>
+    <div>
+      <h4 class="opp-section-title">Media (Image or Video)</h4>
+      <p class="opp-section-desc">Upload a photo OR a short video of your opportunity</p>
+    </div>
+  </div>
+
+  <!-- Toggle buttons INSIDE Section 5 -->
+  <div class="opp-media-toggle">
+    <button type="button" class="opp-media-btn active" id="ofMediaImageBtn">📷 Image</button>
+    <button type="button" class="opp-media-btn" id="ofMediaVideoBtn">🎬 Video</button>
+  </div>
+
+  <!-- Image upload area INSIDE Section 5 -->
+  <div id="ofImageUploadArea">
+    <div class="opp-dropzone" id="ofDropzone">
+      <div id="ofPlaceholder">
+        <div class="dropzone-icon">📷</div>
+        <div class="dropzone-text">Click or drag & drop an image here</div>
+        <div class="dropzone-hint">JPG, PNG, WEBP — max 5 MB</div>
+      </div>
+      <div id="ofPreviewBox" hidden>
+        <img id="ofPreviewImg" src="" alt="Preview">
+        <button type="button" class="remove-photo-btn" data-action="remove-opp-photo">✕ Remove</button>
+      </div>
+    </div>
+    <input type="file" id="ofImage" accept="image/*" hidden>
+  </div>
+
+  <!-- Video upload area INSIDE Section 5 (hidden by default) -->
+  <div id="ofVideoUploadArea" hidden>
+    <div class="opp-dropzone" id="ofVideoDropzone">
+      <div id="ofVideoPlaceholder">
+        <div class="dropzone-icon">🎬</div>
+        <div class="dropzone-text">Click or drag & drop a video</div>
+        <div class="dropzone-hint">MP4 / WEBM — max 5 MB</div>
+      </div>
+      <div id="ofVideoPreviewBox" hidden>
+        <video id="ofVideoPreview" controls style="width:100%;max-height:220px;border-radius:8px;"></video>
+        <button type="button" class="remove-photo-btn" data-action="remove-opp-video">✕ Remove</button>
+      </div>
+    </div>
+    <input type="file" id="ofVideo" accept="video/*" hidden>
+  </div>
+</div>
+
+<!-- SECTION 6: Documents (PDF Brochure) - SEPARATE CARD -->
+<div class="opp-section">
+  <div class="opp-section-head">
+    <span class="opp-section-num">6</span>
+    <div>
+      <h4 class="opp-section-title">Documents (PDF Brochure)</h4>
+      <p class="opp-section-desc">Attach a PDF catalog / brochure buyers can download</p>
+    </div>
+  </div>
+
+  <div class="opp-dropzone" id="ofPdfDropzone">
+    <div id="ofPdfPlaceholder">
+      <div class="dropzone-icon">📄</div>
+      <div class="dropzone-text">Click or drag & drop a PDF</div>
+      <div class="dropzone-hint">PDF only — max 5 MB</div>
+    </div>
+    <div id="ofPdfPreviewBox" hidden>
+      <div class="pdf-chip">
+        <span class="pdf-ico">📄</span>
+        <span class="pdf-name" id="ofPdfName">document.pdf</span>
+      </div>
+      <button type="button" class="remove-photo-btn" data-action="remove-opp-pdf">✕ Remove</button>
+    </div>
+  </div>
+  <input type="file" id="ofPdf" accept="application/pdf" hidden>
+</div>
+      <!-- Footer -->
+      <div class="opp-footer">
+        <button class="btn secondary" type="button" data-action="close-dialog">Cancel</button>
+        <button class="btn enquiry" type="submit" id="oppSubmitBtn">Publish opportunity</button>
+      </div>
+
+      <div id="opportunityError" class="form-error" hidden></div>
+    </form>
+  </div>
+</dialog>
+  <!-- EXPRESS INTEREST -->
+  <dialog id="applyDialog" aria-labelledby="applyTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="applyTitle">Express interest</h2><button class="close" type="button" data-action="close-dialog"
+          aria-label="Close dialog">×</button>
+      </div>
+      <form id="applyForm" novalidate>
+        <input type="hidden" name="oppId">
+        <div class="form-group"><label for="afOpp">Opportunity</label><input class="field" id="afOpp" name="oppTitle"
+            readonly></div>
+        <div class="form-grid spaced">
+          <div class="form-group"><label for="afName">Your name *</label><input class="field" id="afName" name="name"
+              maxlength="80" autocomplete="name"></div>
+          <div class="form-group"><label for="afBusiness">Business name *</label><input class="field" id="afBusiness"
+              name="business" maxlength="80"></div>
+          <div class="form-group"><label for="afRole">You are a</label><select class="field" id="afRole" name="role">
+              <option>Warehouse owner</option>
+              <option>Distributor</option>
+              <option>Business owner</option>
+              <option>Investor</option>
+            </select></div>
+          <div class="form-group"><label for="afCity">Your city *</label><input class="field" id="afCity" name="city"
+              maxlength="60"></div>
+          <div class="form-group"><label for="afPhone">Mobile number *</label><input class="field" id="afPhone"
+              type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>
+          <div class="form-group"><label for="afEmail">Email</label><input class="field" id="afEmail" type="email"
+              name="email" autocomplete="email" placeholder="optional"></div>
+          <div class="form-group full"><label for="afMessage">Message</label><textarea class="field" id="afMessage"
+              name="message" rows="3" maxlength="500"
+              placeholder="Your experience, available space or investment capacity..."></textarea></div>
+        </div>
+        <p class="form-error" id="applyError" role="alert" hidden></p>
+        <div class="modal-actions"><button type="button" class="btn secondary"
+            data-action="close-dialog">Cancel</button><button class="btn" type="submit">Send interest</button></div>
+      </form>
+    </div>
+  </dialog>
+  <!--<div id="notificationStack" class="notification-stack"></div>-->
+
+  <!-- PRODUCT DETAILS -->
+  <dialog id="detailsDialog" aria-labelledby="detailsTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2 id="detailsTitle">Product details</h2><button class="close" type="button" data-action="close-dialog"
+          aria-label="Close dialog">×</button>
+      </div>
+      <div id="detailsBody"></div>
+    </div>
+  </dialog>
+
+  <!-- SENT EMAILS / NOTIFICATION LOG -->
+  <dialog id="emailsDialog" aria-labelledby="emailsTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h2 id="emailsTitle">✉️ Sent Email Notifications</h2>
+        <button class="close" type="button" data-action="close-dialog" aria-label="Close dialog">×</button>
+      </div>
+      <p class="muted" id="emailsSubtitle">Automatic email alerts sent for every deal, listing update, franchise change,
+        and profile edit.</p>
+      <div class="email-log-list" id="emailLogList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" data-action="close-dialog">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

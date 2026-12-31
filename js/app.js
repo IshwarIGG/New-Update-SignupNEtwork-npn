@@ -896,10 +896,11 @@ function renderWelcomeFranchiseCards() {
       '<div class="product-body">' +
         '<h3 class="product-title" data-action="view-franchise" data-id="' + o.id + '">' + SU.escapeHtml(o.title) + '</h3>' +
         //'<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>' +
-(state.auth.loggedIn
+/*(state.auth.loggedIn
   ? '<div class="price-row"><span class="price">' + investText + '</span><span class="price-unit">investment</span></div>'
   : '<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>') +
-        
+    */
+   '<div class="price-locked"><span>Locked</span><span>Login to view wholesale price</span></div>' +    
         '<div class="min-order">Investment: ' + investText + ' · ' + spaceText + '</div>' +
         '<div class="seller-block">' +
           '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>' +
@@ -3543,69 +3544,87 @@ $('#applyForm').addEventListener('submit', async function (e) {
   closeDialogs();
   sendUserEmailNotification('Franchise Application Sent', 'Your interest for "' + o.title + '" was sent to ' + o.company + '.');
 });
-  $('#authForm').addEventListener('submit', async function (e) {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const mode = f.get('mode') || 'login';
-    const data = {
-      fullName: String(f.get('fullName') || '').trim(),
-      businessName: String(f.get('businessName') || '').trim(),
-      city: String(f.get('city') || '').trim(),
-      bizType: String(f.get('bizType') || 'Retailer / Buyer'),
-      contact: String(f.get('contact') || '').trim(),
-      password: String(f.get('password') || '')
-    };
-    const errs = SU.validateAuth(data, mode);
-    const errEl = $('#authError');
-    if (errs.length) {
-      errEl.textContent = errs.join(' ');
-      errEl.hidden = false;
-      return;
+$('#authForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  
+  // ✅ FIX 1: Removed space from 'mod e' -> 'mode'
+  const mode = String(f.get('mode') || 'login').trim(); 
+  
+  const data = {
+    fullName: String(f.get('fullName') || '').trim(),
+    businessName: String(f.get('businessName') || '').trim(),
+    city: String(f.get('city') || '').trim(),
+    bizType: String(f.get('bizType') || 'Retailer / Buyer'),
+    contact: String(f.get('contact') || '').trim(),
+    password: String(f.get('password') || '')
+  };
+
+  // ✅ FIX 2: Safety check - ensure validateAuth returns an array
+  let errs = [];
+  try {
+    if (typeof SU.validateAuth === 'function') {
+      const result = SU.validateAuth(data, mode);
+      errs = Array.isArray(result) ? result : [];
+    } else {
+      console.warn('SU.validateAuth not found');
+      errs = ['Validation system not loaded. Please refresh.'];
     }
-    errEl.hidden = true;
-    const btn = $('#authSubmitBtn');
-    const oldText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Please wait...';
-    try {
-      if (mode === 'signup') {
-        const res = await API.signup({
-          owner: data.fullName,
-          name: data.businessName,
-          city: data.city,
-          type: data.bizType,
-          email: data.contact,
-          password: data.password
-        });
-        state.pendingAuth = {
-          email: data.contact
-        };
-        $('#authFormStep').hidden = true;
-        $('#authVerifyStep').hidden = false;
-        $('#authTitle').textContent = 'Verify Your Email';
-        $('#verifyTargetEmail').textContent = data.contact;
-        $('#demoCodeValue').textContent = res.demoCode;
-        $('#verifyCodeInput').value = '';
-        $('#verifyError').hidden = true;
-        startResendCooldown($('#resendCodeBtn'), $('#resendStatusText'));
-      } else {
-        const res = await API.login({
-          email: data.contact,
-          password: data.password
-        });
-        API.setToken(res.token);
-        loginAsUser(res.user, res.message || ('Welcome back, ' + (res.user.owner || res.user.name) + '!'));
-      }
-    } catch (err) {
-      errEl.textContent = err.message;
-      errEl.hidden = false;
-    }  finally {
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = oldText;
+  } catch (validationErr) {
+    console.error('Validation error:', validationErr);
+    errs = ['An error occurred during validation.'];
   }
-}
-  });
+
+  const errEl = $('#authError');
+  if (errs && errs.length > 0) {
+    errEl.textContent = errs.join(' ');
+    errEl.hidden = false;
+    return;
+  }
+  
+  errEl.hidden = true;
+  const btn = $('#authSubmitBtn');
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Please wait...';
+  
+  try {
+    if (mode === 'signup') {
+      const res = await API.signup({
+        owner: data.fullName,
+        name: data.businessName,
+        city: data.city,
+        type: data.bizType,
+        email: data.contact,
+        password: data.password
+      });
+      state.pendingAuth = { email: data.contact };
+      $('#authFormStep').hidden = true;
+      $('#authVerifyStep').hidden = false;
+      $('#authTitle').textContent = 'Verify Your Email';
+      $('#verifyTargetEmail').textContent = data.contact;
+      $('#demoCodeValue').textContent = res.demoCode;
+      $('#verifyCodeInput').value = '';
+      $('#verifyError').hidden = true;
+      startResendCooldown($('#resendCodeBtn'), $('#resendStatusText'));
+    } else {
+      const res = await API.login({
+        email: data.contact,
+        password: data.password
+      });
+      API.setToken(res.token);
+      loginAsUser(res.user, res.message || ('Welcome back, ' + (res.user.owner || res.user.name) + '!'));
+    }
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.hidden = false;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }
+});
   $('#authVerifyForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     const errEl = $('#verifyError');

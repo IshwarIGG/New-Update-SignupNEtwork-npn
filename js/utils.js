@@ -194,9 +194,18 @@
     } else if (!data.contact || !data.contact.trim()) {
       errs.push('Enter your mobile number or email.');
     }
-    if (!data.password || String(data.password).trim().length < 4) {
-      errs.push('Password must be at least 4 characters.');
-    }
+if (!data.password || String(data.password).trim().length < 8) {
+  errs.push('Password must be at least 8 characters.');
+} else {
+  const pw = data.password;
+  const hasLower = /[a-z]/.test(pw);
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasDigit = /[0-9]/.test(pw);
+  const hasSpecial = /[^a-zA-Z0-9]/.test(pw);
+  if (!hasLower || !hasUpper || !hasDigit || !hasSpecial) {
+    errs.push('Password needs uppercase, lowercase, number and special character.');
+  }
+}
     return errs;
   }
 

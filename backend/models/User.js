@@ -1,9 +1,10 @@
+﻿
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
   owner: { type: String, required: true },
-  name: { type: String, required: true},
+  name: { type: String, required: true },
   type: { type: String, enum: ['Retailer / Buyer', 'Distributor', 'Warehouse', 'Manufacturer', 'Both'], default: 'Retailer / Buyer' },
   city: { type: String, required: true },
   state: { type: String, default: '' },
@@ -17,13 +18,28 @@ const userSchema = new mongoose.Schema({
   description: { type: String, default: '' }
 }, { timestamps: true });
 
-// ✅ FIXED: Remove 'next' parameter from async function
-userSchema.pre('save', async function () {
-  if (!this.isModified('passwordHash')) return;
-  this.passwordHash = await bcrypt.hash(this.passwordHash, 10);
+userSchema.pre('save', function (next) {
+  if (!this.isModified('passwordHash')) return next();
+  const pw = this.passwordHash;
+  if (pw.length < 8) {
+    return next(new Error('Password must be at least 8 characters.'));
+  }
+  var hasLower = false, hasUpper = false, hasDigit = false, hasSpecial = false;
+  for (var i = 0; i < pw.length; i++) {
+    var c = pw[i];
+    if (c >= 'a' && c <= 'z') hasLower = true;
+    if (c >= 'A' && c <= 'Z') hasUpper = true;
+    if (c >= '0' && c <= '9') hasDigit = true;
+    if (c === '@' || c === '$' || c === '!' || c === '%' || c === '*' || c === '?' || c === '&') hasSpecial = true;
+  }
+  if (!hasLower || !hasUpper || !hasDigit || !hasSpecial) {
+    return next(new Error('Password needs uppercase, lowercase, number and special character.'));
+  }
+  var salt = bcrypt.genSaltSync(10);
+  this.passwordHash = bcrypt.hashSync(this.passwordHash, salt);
+  next();
 });
 
-// Method to check if entered password matches the hashed password
 userSchema.methods.comparePassword = function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.passwordHash);
 };

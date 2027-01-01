@@ -95,5 +95,47 @@ router.post('/login', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+// POST /api/auth/profile — Update user profile (Protected)
+router.post('/profile', require('../middleware/auth'), async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    // Update fields from request body
+    const { owner, name, type, city, state, phone, gst, description } = req.body;
+    
+    if (owner) user.owner = owner;
+    if (name) user.name = name;
+    if (type) user.type = type;
+    if (city) user.city = city;
+    if (state !== undefined) user.state = state;
+    if (phone) user.phone = phone;
+    if (gst !== undefined) user.gst = gst; // This is the key for 100% verification
+    if (description !== undefined) user.description = description;
+
+    await user.save();
+
+    res.json({
+      message: 'Profile updated successfully',
+      user: {
+        id: user._id,
+        owner: user.owner,
+        name: user.name,
+        type: user.type,
+        city: user.city,
+        state: user.state,
+        phone: user.phone,
+        email: user.email,
+        gst: user.gst,
+        plan: user.plan,
+        description: user.description,
+        emailVerified: user.emailVerified
+      }
+    });
+  } catch (err) {
+    console.error('Profile update error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 module.exports = router;

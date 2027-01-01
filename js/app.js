@@ -3908,35 +3908,73 @@ document.addEventListener('DOMContentLoaded', () => { syncHeader(); });
     listingSearchQuery = this.value;
     renderListings();
   });
-  $('#profileForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const prevName = state.business.name || '';
-    const prevEmail = state.business.email || '';
-    const nextEmail = String(f.get('email') || '').trim();
-    state.business.owner = String(f.get('owner') || '').trim();
-    state.business.name = String(f.get('name') || '').trim() || 'My Business';
-    state.business.type = f.get('type');
-    state.business.city = String(f.get('city') || '').trim();
-    state.business.state = String(f.get('state') || '').trim();
-    state.business.phone = String(f.get('phone') || '').trim();
-    state.business.email = nextEmail;
-    if (nextEmail && nextEmail.toLowerCase() !== prevEmail.toLowerCase()) state.business.emailVerified = false;
-    state.business.gst = String(f.get('gst') || '').trim().toUpperCase();
-    state.business.description = String(f.get('description') || '').trim();
-    if (prevName && state.business.name !== prevName) {
-      state.opportunities.forEach(function (o) {
-        if (SU.isOpportunityOwner(o, prevName)) o.company = state.business.name;
-      });
-      state.products.forEach(function (p) {
-        if (String(p.seller || '').trim().toLowerCase() === prevName.trim().toLowerCase()) p.seller = state.business.name;
-      });
+  $('#profileForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  
+  // 1. Update local state immediately (for UI responsiveness)
+  const prevName = state.business.name || '';
+  const prevEmail = state.business.email || '';
+  const nextEmail = String(f.get('email') || '').trim();
+  
+  state.business.owner = String(f.get('owner') || '').trim();
+  state.business.name = String(f.get('name') || '').trim() || 'My Business';
+  state.business.type = f.get('type');
+  state.business.city = String(f.get('city') || '').trim();
+  state.business.state = String(f.get('state') || '').trim();
+  state.business.phone = String(f.get('phone') || '').trim();
+  state.business.email = nextEmail;
+  if (nextEmail && nextEmail.toLowerCase() !== prevEmail.toLowerCase()) state.business.emailVerified = false;
+  state.business.gst = String(f.get('gst') || '').trim().toUpperCase();
+  state.business.description = String(f.get('description') || '').trim();
+
+  // Update references in other data if name changed
+  if (prevName && state.business.name !== prevName) {
+    state.opportunities.forEach(function (o) {
+      if (SU.isOpportunityOwner(o, prevName)) o.company = state.business.name;
+    });
+    state.products.forEach(function (p) {
+      if (String(p.seller || '').trim().toLowerCase() === prevName.trim().toLowerCase()) p.seller = state.business.name;
+    });
+  }
+
+  // 2. Call Backend API to save to MongoDB
+  const btn = e.target.querySelector('button[type="submit"]');
+  const oldBtnText = btn ? btn.textContent : 'Save';
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+  try {
+    const res = await API.updateProfile({
+      owner: state.business.owner,
+      name: state.business.name,
+      type: state.business.type,
+      city: state.business.city,
+      state: state.business.state,
+      phone: state.business.phone,
+      gst: state.business.gst,
+      description: state.business.description
+    });
+    
+    // Sync local state with server response (ensures _id and flags are correct)
+    if (res.user) {
+      Object.assign(state.business, res.user);
+      if (res.user.id) state.business._id = res.user.id;
     }
-    state.profileEditing = false;
-    saveSession();
-    syncAuthUI();
-    sendUserEmailNotification('Business Profile Updated', 'Your profile for "' + state.business.name + '" was saved. Email verified: ' + (state.business.emailVerified ? 'Yes' : 'Pending') + '.');
-  });
+    toast('Profile saved to database!');
+  } catch (err) {
+    console.error('Profile save failed:', err);
+    toast('Saved locally, but database update failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = oldBtnText; }
+  }
+
+  // 3. Finalize UI
+  state.profileEditing = false;
+  saveSession();
+  syncAuthUI(); // This triggers renderVerification() which checks GST for 100%
+  
+  sendUserEmailNotification('Business Profile Updated', 'Your profile for "' + state.business.name + '" was saved.');
+});
 
 
   /* ================= INIT ================= */

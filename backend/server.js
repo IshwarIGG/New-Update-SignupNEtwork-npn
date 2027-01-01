@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 require('dotenv').config();
 const connectDB = require('./config/db');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+// const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit'); 
 
 const app = express();
 
@@ -13,16 +14,21 @@ app.use(helmet());
 
 // ===== 2. CORS (SECOND — before rate limiters!) =====
 app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    'http://localhost:5000',
-    'http://127.0.0.1:5500',
-    'http://192.168.1.5:3000',
-    'http://192.168.1.5:5000',   // 👈 Added
-    'http://192.168.1.5:5500'    // 👈 Added
-  ],
-  credentials: true
+  origin: '*', 
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
+// app.use(cors({
+//   origin: [
+//     'http://localhost:3000',
+//     'http://localhost:5000',
+//     'http://127.0.0.1:5500',
+//     'http://192.168.1.5:3000',
+//     'http://192.168.1.5:5000',   // 👈 Added
+//     'http://192.168.1.5:5500'    // 👈 Added
+//   ],
+//   credentials: true
+// }));
 
 // ===== 3. BODY PARSERS =====
 app.use(express.json({ limit: '10mb' }));
@@ -57,7 +63,7 @@ const apiLimiter = rateLimit({
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 15,
   message: { error: 'Too many login attempts. Locked for 15 min.' }
 });
 

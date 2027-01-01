@@ -1,8 +1,19 @@
-(function (root) {
-  'use strict';
+// (function (root) {
+//   'use strict';
 
-  var BASE = 'http://localhost:5000/api';
-  var TOKEN_KEY = 'su_jwt_token';
+//   var BASE = 'http://localhost:5000/api';
+//   var TOKEN_KEY = 'su_jwt_token';
+(function (root) {
+'use strict';
+
+// ✅ SMART URL: Uses localhost locally, Render URL when live
+var LIVE_BACKEND_URL = 'https://your-app-name.onrender.com'; // We will update this later
+var BASE = window.location.hostname === 'localhost' 
+           ? 'http://localhost:5000/api' 
+           : LIVE_BACKEND_URL + '/api';
+
+var TOKEN_KEY = 'su_jwt_token';
+
 
   function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
   function setToken(t) { if (t) { sessionStorage.setItem(TOKEN_KEY, t); } else { sessionStorage.removeItem(TOKEN_KEY); } }
@@ -69,6 +80,20 @@
   getMyApplications: function () { return request('/applications/mine'); },
   updateApplicationStatus: function (id, status) { return request('/applications/' + id + '/status', { method: 'PATCH', body: { status } }); },
  // getMyApplications: function () { return request('/applications/mine'); },
-
+   // ✅ STEP 2: Profile Update (for Checklist #5)
+  updateProfile: async function (data) {
+    const token = localStorage.getItem('sua_token');
+    const res = await fetch(BASE + '/auth/profile', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify(data)
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Failed to update profile');
+    return json;
+  },
 };
 })(typeof window !== 'undefined' ? window : globalThis);

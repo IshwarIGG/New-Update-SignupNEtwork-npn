@@ -5,15 +5,12 @@
 //   var TOKEN_KEY = 'su_jwt_token';
 (function (root) {
 'use strict';
-
-// ✅ SMART URL: Uses localhost locally, Render URL when live
-var LIVE_BACKEND_URL = 'https://your-app-name.onrender.com'; // We will update this later
-var BASE = window.location.hostname === 'localhost' 
-           ? 'http://localhost:5000/api' 
-           : LIVE_BACKEND_URL + '/api';
-
+// ✅ Smart BASE: localhost when testing, Render URL when live
+var LIVE_BACKEND = 'https://REPLACE-WITH-YOUR-RENDER-URL.onrender.com';
+var BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:5000/api'
+  : LIVE_BACKEND + '/api';
 var TOKEN_KEY = 'su_jwt_token';
-
 
   function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
   function setToken(t) { if (t) { sessionStorage.setItem(TOKEN_KEY, t); } else { sessionStorage.removeItem(TOKEN_KEY); } }

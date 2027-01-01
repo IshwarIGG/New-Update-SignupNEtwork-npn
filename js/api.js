@@ -2,11 +2,10 @@
 //   'use strict';
 
 //   var BASE = 'http://localhost:5000/api';
-//   var TOKEN_KEY = 'su_jwt_token';
 (function (root) {
 'use strict';
 // ✅ Smart BASE: localhost when testing, Render URL when live
-var LIVE_BACKEND = 'https://REPLACE-WITH-YOUR-RENDER-URL.onrender.com';
+var LIVE_BACKEND = 'https://signupalpha-backend.onrender.com';
 var BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   ? 'http://localhost:5000/api'
   : LIVE_BACKEND + '/api';

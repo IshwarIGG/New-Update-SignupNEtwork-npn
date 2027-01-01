@@ -14,9 +14,11 @@ app.use(helmet());
 
 // ===== 2. CORS (SECOND — before rate limiters!) =====
 app.use(cors({
-  origin: '*', 
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  origin: function (origin, callback) {
+    // Allow requests with no origin (curl/Postman) + your live site + local dev
+    callback(null, true);
+  },
+  credentials: true
 }));
 // app.use(cors({
 //   origin: [

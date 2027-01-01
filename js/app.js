@@ -6,13 +6,15 @@
 
 
   function safeSetText(id, val) {
-  const el = $(id);
-  if (el) el.textContent = val;
-}
-function safeSetHidden(id, hidden) {
-  const el = $(id);
-  if (el) el.hidden = hidden;
-}
+    const el = $(id);
+    if (el) el.textContent = val;
+  }
+
+  function safeSetHidden(id, hidden) {
+    const el = $(id);
+    if (el) el.hidden = hidden;
+  }
+
   function findProductById(rawId) {
     const s = String(rawId || '');
     return state.products.find(x => String(x.id) === s);
@@ -35,17 +37,25 @@ function safeSetHidden(id, hidden) {
     }
     return s;
   }
-function fmtWhen(v) {
-  if (!v) return '—';
-  const d = new Date(v);
-  if (isNaN(d)) return String(v);
-  const now = new Date();
-  const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return 'Today, ' + time;
-  const yest = new Date(now.getTime() - 86400000);
-  if (d.toDateString() === yest.toDateString()) return 'Yesterday, ' + time;
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+
+  function fmtWhen(v) {
+    if (!v) return '—';
+    const d = new Date(v);
+    if (isNaN(d)) return String(v);
+    const now = new Date();
+    const time = d.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    if (d.toDateString() === now.toDateString()) return 'Today, ' + time;
+    const yest = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === yest.toDateString()) return 'Yesterday, ' + time;
+    return d.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  }
 
   function shortDealId(id) {
     return isObjectId(id) ? '#' + String(id).slice(-6).toUpperCase() : id;
@@ -850,77 +860,78 @@ function fmtWhen(v) {
       }
     ]
   };
-function renderWelcomeFranchiseCards() {
-  const grid = $('#wfFranchiseGrid');
-  if (!grid) return;
 
-  // Filter by tab
-  const list = state.opportunities.filter(function (o) {
-    if (wfView === 'all') return true;
-    return o.kind === wfView;
-  }).slice(0, 8);
+  function renderWelcomeFranchiseCards() {
+    const grid = $('#wfFranchiseGrid');
+    if (!grid) return;
 
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty-state"><span class="big">🤝</span><h3>No ' + (wfView === 'all' ? 'opportunities' : wfView) + ' posted yet</h3><button class="btn secondary" type="button" data-action="go-page" data-target="opportunities">Browse Opportunities</button></div>';
-    return;
-  }
+    // Filter by tab
+    const list = state.opportunities.filter(function (o) {
+      if (wfView === 'all') return true;
+      return o.kind === wfView;
+    }).slice(0, 8);
 
-  grid.innerHTML = list.map(function (o) {
-    const badgeLabel = o.kind === 'franchise' ? 'Franchise' : o.kind === 'distributor' ? 'Distributor' : 'Warehouse';
-    const oppImg = o.image || (o.kind === 'franchise' ? 'assets/opp-franchise.jpg' : o.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg');
-    const investText = o.investMax > 0 ? '₹' + o.investMin + '-' + o.investMax + ' L' : 'Contact';
-    const spaceText = o.space ? o.space + ' sq ft' : 'Flexible';
-    const isMine = state.auth.loggedIn && SU.isOpportunityOwner(o, state.business.name);
-    const isGuest = !state.auth.loggedIn;
-    const media = (o.mediaType === 'video' && o.video)
-      ? '<video src="' + SU.escapeHtml(o.video) + '" muted loop playsinline style="width:100%;height:100%;object-fit:cover;" onmouseover="this.play()" onmouseout="this.pause()"></video>'
-      : '<img src="' + SU.escapeHtml(oppImg) + '" alt="' + SU.escapeHtml(o.title) + '" loading="lazy">';
-
-    let buttonHtml = '';
-    if (isGuest) {
-      buttonHtml = '<button class="btn enquiry" type="button" data-action="open-auth" data-mode="login">Login to View Details &amp; Apply</button>';
-    } else if (isMine) {
-      buttonHtml = '<button class="btn" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit Post</button>' +
-        '<button class="btn secondary" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button>';
-    } else {
-      buttonHtml = '<button class="btn enquiry" type="button" data-action="view-franchise" data-id="' + o.id + '">View Details &amp; Apply</button>';
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-state"><span class="big">🤝</span><h3>No ' + (wfView === 'all' ? 'opportunities' : wfView) + ' posted yet</h3><button class="btn secondary" type="button" data-action="go-page" data-target="opportunities">Browse Opportunities</button></div>';
+      return;
     }
 
-    return '<article class="product-card">' +
-      '<div class="product-art" data-action="view-franchise" data-id="' + o.id + '">' +
+    grid.innerHTML = list.map(function (o) {
+      const badgeLabel = o.kind === 'franchise' ? 'Franchise' : o.kind === 'distributor' ? 'Distributor' : 'Warehouse';
+      const oppImg = o.image || (o.kind === 'franchise' ? 'assets/opp-franchise.jpg' : o.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg');
+      const investText = o.investMax > 0 ? '₹' + o.investMin + '-' + o.investMax + ' L' : 'Contact';
+      const spaceText = o.space ? o.space + ' sq ft' : 'Flexible';
+      const isMine = state.auth.loggedIn && SU.isOpportunityOwner(o, state.business.name);
+      const isGuest = !state.auth.loggedIn;
+      const media = (o.mediaType === 'video' && o.video) ?
+        '<video src="' + SU.escapeHtml(o.video) + '" muted loop playsinline style="width:100%;height:100%;object-fit:cover;" onmouseover="this.play()" onmouseout="this.pause()"></video>' :
+        '<img src="' + SU.escapeHtml(oppImg) + '" alt="' + SU.escapeHtml(o.title) + '" loading="lazy">';
+
+      let buttonHtml = '';
+      if (isGuest) {
+        buttonHtml = '<button class="btn enquiry" type="button" data-action="open-auth" data-mode="login">Login to View Details &amp; Apply</button>';
+      } else if (isMine) {
+        buttonHtml = '<button class="btn" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit Post</button>' +
+          '<button class="btn secondary" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button>';
+      } else {
+        buttonHtml = '<button class="btn enquiry" type="button" data-action="view-franchise" data-id="' + o.id + '">View Details &amp; Apply</button>';
+      }
+
+      return '<article class="product-card">' +
+        '<div class="product-art" data-action="view-franchise" data-id="' + o.id + '">' +
         media +
         '<span class="category-pill">' + badgeLabel + '</span>' +
         '<span class="verified-badge">' + (o.status || 'Open') + '</span>' +
         (isMine ? '<span class="own-post-badge">Your Post</span>' : '') +
-      '</div>' +
-      '<div class="product-body">' +
+        '</div>' +
+        '<div class="product-body">' +
         '<h3 class="product-title" data-action="view-franchise" data-id="' + o.id + '">' + SU.escapeHtml(o.title) + '</h3>' +
         //'<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>' +
-/*(state.auth.loggedIn
-  ? '<div class="price-row"><span class="price">' + investText + '</span><span class="price-unit">investment</span></div>'
-  : '<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>') +
-    */
-   '<div class="price-locked"><span>Locked</span><span>Login to view wholesale price</span></div>' +    
+        /*(state.auth.loggedIn
+          ? '<div class="price-row"><span class="price">' + investText + '</span><span class="price-unit">investment</span></div>'
+          : '<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>') +
+            */
+        '<div class="price-locked"><span>Locked</span><span>Login to view wholesale price</span></div>' +
         '<div class="min-order">Investment: ' + investText + ' · ' + spaceText + '</div>' +
         '<div class="seller-block">' +
-          '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>' +
+        '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>' +
         '</div>' +
         '<div class="product-actions">' + buttonHtml + '</div>' +
-      '</div></article>';
-  }).join('');
-}
+        '</div></article>';
+    }).join('');
+  }
 
   /* ================= RENDERERS ================= */
-function renderWelcomeShowcase() {
-  const grid = $('#welcomeShowcaseGrid');
-  if (!grid) return;
-  // ONLY render category showcase cards
-  grid.innerHTML = WELCOME_CATEGORIES.map(function (c) {
-    return '<button class="showcase-card" type="button" data-action="showcase-cat" data-category="' + SU.escapeHtml(c.key) + '">' +
-      '<div class="showcase-img"><img src="' + SU.escapeHtml(c.image) + '" alt="' + SU.escapeHtml(c.title) + '" loading="lazy"></div>' +
-      '<div class="showcase-body"><strong>' + SU.escapeHtml(c.title) + '</strong><span>' + SU.escapeHtml(c.sub) + '</span></div></button>';
-  }).join('');
-}
+  function renderWelcomeShowcase() {
+    const grid = $('#welcomeShowcaseGrid');
+    if (!grid) return;
+    // ONLY render category showcase cards
+    grid.innerHTML = WELCOME_CATEGORIES.map(function (c) {
+      return '<button class="showcase-card" type="button" data-action="showcase-cat" data-category="' + SU.escapeHtml(c.key) + '">' +
+        '<div class="showcase-img"><img src="' + SU.escapeHtml(c.image) + '" alt="' + SU.escapeHtml(c.title) + '" loading="lazy"></div>' +
+        '<div class="showcase-body"><strong>' + SU.escapeHtml(c.title) + '</strong><span>' + SU.escapeHtml(c.sub) + '</span></div></button>';
+    }).join('');
+  }
 
 
   function productPhoto(p) {
@@ -1212,83 +1223,85 @@ function renderWelcomeShowcase() {
         '</tr>';
     }).join('');
   }
+
   function renderOppCatRail() {
-  const rail = $('#oppCatRail');
-  if (!rail) return;
-  const cats = ['All', 'Food', 'Beverages', 'Packaging', 'Delivery', 'Industrial', 'Electronics', 'Fire Safety', 'Apparel', 'Medical', 'Hardware'];
-  rail.innerHTML = cats.map(function (c) {
-    const label = c === 'All' ? 'All Categories' : (CATEGORY_NAMES[c] || c);
-    return '<button type="button" class="opp-cat-chip ' + (oppCategory === c ? 'active' : '') + '" data-action="opp-cat" data-cat="' + c + '">' + SU.escapeHtml(label) + '</button>';
-  }).join('');
-}
-function renderOppCatRail() {
-  const rail = $('#oppCatRail');
-  if (!rail) return;
-  const cats = ['All', 'Food', 'Beverages', 'Packaging', 'Delivery', 'Industrial', 'Electronics', 'Fire Safety', 'Apparel', 'Medical', 'Hardware'];
-  rail.innerHTML = cats.map(c => {
-    const label = c === 'All' ? 'All Categories' : (CATEGORY_NAMES[c] || c);
-    return '<button type="button" class="opp-cat-chip ' + (oppCategory === c ? 'active' : '') + '" data-action="opp-cat" data-cat="' + c + '">' + SU.escapeHtml(label) + '</button>';
-  }).join('');
-}
+    const rail = $('#oppCatRail');
+    if (!rail) return;
+    const cats = ['All', 'Food', 'Beverages', 'Packaging', 'Delivery', 'Industrial', 'Electronics', 'Fire Safety', 'Apparel', 'Medical', 'Hardware'];
+    rail.innerHTML = cats.map(function (c) {
+      const label = c === 'All' ? 'All Categories' : (CATEGORY_NAMES[c] || c);
+      return '<button type="button" class="opp-cat-chip ' + (oppCategory === c ? 'active' : '') + '" data-action="opp-cat" data-cat="' + c + '">' + SU.escapeHtml(label) + '</button>';
+    }).join('');
+  }
+
+  function renderOppCatRail() {
+    const rail = $('#oppCatRail');
+    if (!rail) return;
+    const cats = ['All', 'Food', 'Beverages', 'Packaging', 'Delivery', 'Industrial', 'Electronics', 'Fire Safety', 'Apparel', 'Medical', 'Hardware'];
+    rail.innerHTML = cats.map(c => {
+      const label = c === 'All' ? 'All Categories' : (CATEGORY_NAMES[c] || c);
+      return '<button type="button" class="opp-cat-chip ' + (oppCategory === c ? 'active' : '') + '" data-action="opp-cat" data-cat="' + c + '">' + SU.escapeHtml(label) + '</button>';
+    }).join('');
+  }
 
   function renderOpportunities() {
-  const grid = $('#oppGrid');
-  if (!grid) return;
-  const q = ($('#oppSearch') ? ($('#oppSearch').value || '') : '').toLowerCase();
-  const city = ($('#oppCity') ? $('#oppCity').value : '') || '';
-  const list = state.opportunities.filter(function (o) {
-    if (oppView === 'franchise' && o.kind !== 'franchise') return false;
-    if (oppView === 'network' && o.kind === 'franchise') return false;
-    if (city && o.city !== city) return false;
-    if (q && (o.title + ' ' + o.company + ' ' + o.category + ' ' + o.city + ' ' + (o.area || '')).toLowerCase().indexOf(q) === -1) return false;
-    return true;
-  });
-  $('#oppCount').textContent = list.length + ' opportunit' + (list.length === 1 ? 'y' : 'ies');
-  $('#oppHeading').textContent = oppView === 'franchise' ? 'Franchise models' : 'Distributors & warehouses wanted';
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty-state"><span class="big">Opportunity</span><h3>No opportunities match your filters</h3><button class="btn secondary" type="button" data-action="opp-reset">Reset</button></div>';
-    return;
-  }
-  grid.innerHTML = list.map(function (o) {
-    const badgeLabel = CATEGORY_NAMES[o.category] || o.category;
-    const oppImg = o.image || (o.kind === 'franchise' ? 'assets/opp-franchise.jpg' : o.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg');
-    const investText = o.investMax > 0 ? '₹' + o.investMin + '-' + o.investMax + ' L' : 'Contact';
-    const spaceText = o.space ? o.space + ' sq ft' : 'Flexible';
-    const isMine = state.auth.loggedIn && SU.isOpportunityOwner(o, state.business.name);
-    const media = (o.mediaType === 'video' && o.video)
-      ? '<video src="' + SU.escapeHtml(o.video) + '" muted loop playsinline style="width:100%;height:100%;object-fit:cover;" onmouseover="this.play()" onmouseout="this.pause()"></video>'
-      : '<img src="' + SU.escapeHtml(oppImg) + '" alt="' + SU.escapeHtml(o.title) + '" loading="lazy">';
+    const grid = $('#oppGrid');
+    if (!grid) return;
+    const q = ($('#oppSearch') ? ($('#oppSearch').value || '') : '').toLowerCase();
+    const city = ($('#oppCity') ? $('#oppCity').value : '') || '';
+    const list = state.opportunities.filter(function (o) {
+      if (oppView === 'franchise' && o.kind !== 'franchise') return false;
+      if (oppView === 'network' && o.kind === 'franchise') return false;
+      if (city && o.city !== city) return false;
+      if (q && (o.title + ' ' + o.company + ' ' + o.category + ' ' + o.city + ' ' + (o.area || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    $('#oppCount').textContent = list.length + ' opportunit' + (list.length === 1 ? 'y' : 'ies');
+    $('#oppHeading').textContent = oppView === 'franchise' ? 'Franchise models' : 'Distributors & warehouses wanted';
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-state"><span class="big">Opportunity</span><h3>No opportunities match your filters</h3><button class="btn secondary" type="button" data-action="opp-reset">Reset</button></div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (o) {
+      const badgeLabel = CATEGORY_NAMES[o.category] || o.category;
+      const oppImg = o.image || (o.kind === 'franchise' ? 'assets/opp-franchise.jpg' : o.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg');
+      const investText = o.investMax > 0 ? '₹' + o.investMin + '-' + o.investMax + ' L' : 'Contact';
+      const spaceText = o.space ? o.space + ' sq ft' : 'Flexible';
+      const isMine = state.auth.loggedIn && SU.isOpportunityOwner(o, state.business.name);
+      const media = (o.mediaType === 'video' && o.video) ?
+        '<video src="' + SU.escapeHtml(o.video) + '" muted loop playsinline style="width:100%;height:100%;object-fit:cover;" onmouseover="this.play()" onmouseout="this.pause()"></video>' :
+        '<img src="' + SU.escapeHtml(oppImg) + '" alt="' + SU.escapeHtml(o.title) + '" loading="lazy">';
 
-    // 👇 SAME STYLE AS PRODUCT CARD
-    return '<article class="product-card">' +
-      '<div class="product-art" data-action="view-franchise" data-id="' + o.id + '">' +
+      // 👇 SAME STYLE AS PRODUCT CARD
+      return '<article class="product-card">' +
+        '<div class="product-art" data-action="view-franchise" data-id="' + o.id + '">' +
         media +
         '<span class="category-pill">' + SU.escapeHtml(badgeLabel) + '</span>' +
         '<span class="verified-badge">' + (o.status || 'Open') + '</span>' +
         (isMine ? '<span class="own-post-badge">Your Post</span>' : '') +
-      '</div>' +
-      '<div class="product-body">' +
+        '</div>' +
+        '<div class="product-body">' +
         '<h3 class="product-title" data-action="view-franchise" data-id="' + o.id + '">' + SU.escapeHtml(o.title) + '</h3>' +
         '<div class="price-locked"><span>Locked</span><span>Login to view investment</span></div>' +
         '<div class="min-order">Investment: ' + investText + ' · ' + spaceText + '</div>' +
         '<div class="seller-block">' +
-        (state.auth.loggedIn
-  ? '<div class="seller-row"><span class="seller-name">' + SU.escapeHtml(o.company) + '</span><span class="seller-city">' + (o.applicants || 0) + ' applicants</span></div>'
-  : '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>') + 
+        (state.auth.loggedIn ?
+          '<div class="seller-row"><span class="seller-name">' + SU.escapeHtml(o.company) + '</span><span class="seller-city">' + (o.applicants || 0) + ' applicants</span></div>' :
+          '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>') +
         // '<div class="contact-locked"><span>Seller contact hidden</span><span>' + SU.escapeHtml(o.city) + (o.area ? ' · ' + SU.escapeHtml(o.area) : '') + '</span></div>' +
         '</div>' +
         '<div class="product-actions">' +
-  (isMine
-    ? '<button class="btn" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit Post</button>' +
-      '<button class="btn secondary" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button>'
-    : (!state.auth.loggedIn
-      ? '<button class="btn enquiry" type="button" data-action="open-auth" data-mode="login">Login to View &amp; Apply</button>'
-      : '<button class="btn secondary" type="button" data-action="view-franchise" data-id="' + o.id + '">View Details</button>' +
-        '<button class="btn enquiry" type="button" data-action="apply" data-id="' + o.id + '">Apply Now</button>')) +
-'</div>' +
-      '</div></article>';
-  }).join('');
-}
+        (isMine ?
+          '<button class="btn" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit Post</button>' +
+          '<button class="btn secondary" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button>' :
+          (!state.auth.loggedIn ?
+            '<button class="btn enquiry" type="button" data-action="open-auth" data-mode="login">Login to View &amp; Apply</button>' :
+            '<button class="btn secondary" type="button" data-action="view-franchise" data-id="' + o.id + '">View Details</button>' +
+            '<button class="btn enquiry" type="button" data-action="apply" data-id="' + o.id + '">Apply Now</button>')) +
+        '</div>' +
+        '</div></article>';
+    }).join('');
+  }
 
   function findDeal(id) {
     return state.received.find(d => d.id === id) || state.sent.find(d => d.id === id);
@@ -1385,9 +1398,15 @@ function renderOppCatRail() {
       return;
     }
     if (!document.getElementById('page-' + name)) return;
-    if (name === 'deals') { loadServerDeals(); }// 👈 Reload deals when visiting the page
-    if (name === 'orders') { loadServerOrders(); }
-    if (name === 'opportunities') { loadServerOpportunities(); } 
+    if (name === 'deals') {
+      loadServerDeals();
+    } // 👈 Reload deals when visiting the page
+    if (name === 'orders') {
+      loadServerOrders();
+    }
+    if (name === 'opportunities') {
+      loadServerOpportunities();
+    }
     $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
     $$('.nav a').forEach(a => a.classList.toggle('active', a.dataset.page === name));
     $$('.header-actions [data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === name));
@@ -1503,13 +1522,14 @@ function renderOppCatRail() {
       renderProducts();
     });
   });
-//if ($('#oppSearch')) $('#oppSearch').addEventListener('input', renderOpportunities);  //$('#oppSearch').addEventListener('input', renderOpportunities);
- // $('#oppCity').addEventListener('change', renderOpportunities);
-//if ($('#oppCity')) $('#oppCity').addEventListener('change', renderOpportunities);  function openDialog(id) {
-if ($('#oppSearch')) $('#oppSearch').addEventListener('input', renderOpportunities);
-if ($('#oppCity')) $('#oppCity').addEventListener('change', renderOpportunities);
-  function openDialog(id) { 
-const d = document.getElementById(id);
+  //if ($('#oppSearch')) $('#oppSearch').addEventListener('input', renderOpportunities);  //$('#oppSearch').addEventListener('input', renderOpportunities);
+  // $('#oppCity').addEventListener('change', renderOpportunities);
+  //if ($('#oppCity')) $('#oppCity').addEventListener('change', renderOpportunities);  function openDialog(id) {
+  if ($('#oppSearch')) $('#oppSearch').addEventListener('input', renderOpportunities);
+  if ($('#oppCity')) $('#oppCity').addEventListener('change', renderOpportunities);
+
+  function openDialog(id) {
+    const d = document.getElementById(id);
     if (d && d.showModal) d.showModal();
   }
 
@@ -1551,31 +1571,86 @@ const d = document.getElementById(id);
   /* ================= AUTH / SESSION ================= */
   const SESSION_KEY = 'su_demo_session_v1';
 
-  function saveSession() {
-    try {
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        loggedIn: state.auth.loggedIn,
-        business: state.business,
-        sentEmails: state.sentEmails,
-        shortlist: state.shortlist, // 👈 ADD THIS
-        applications: state.applications,
-       applicants: state.applicants    
-      }));
-    } catch (_) {}
+  // function saveSession() {
+  //   try {
+  //     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+  //       loggedIn: state.auth.loggedIn,
+  //       business: state.business,
+  //       sentEmails: state.sentEmails,
+  //       shortlist: state.shortlist, // 👈 ADD THIS
+  //       applications: state.applications,
+  //      applicants: state.applicants    
+  //     }));
+  //   } catch (_) {}
+  // }
+  // ===== SESSION (JWT) HELPERS — added for Checklist #2 =====
+ 
+function writeAppSession() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      loggedIn: state.auth.loggedIn,
+      business: state.business,
+      sentEmails: state.sentEmails,
+      shortlist: state.shortlist,
+      applications: state.applications,
+      applicants: state.applicants
+    }));
+  } catch (_) {}
+}
+function saveSession(token, user) {
+  if (token) localStorage.setItem('sua_token', token);
+  if (user)  localStorage.setItem('sua_user', JSON.stringify(user));
+  if (user)  window.__suaUser = user;
+  writeAppSession();   // <-- keeps the 8 old saveSession() calls working
+}
+function getSession() {
+  const t = localStorage.getItem('sua_token');
+  const u = localStorage.getItem('sua_user');
+  return t ? { token: t, user: u ? JSON.parse(u) : null } : null;
+}
+function clearSession() {
+  localStorage.removeItem('sua_token');
+  localStorage.removeItem('sua_user');
+  window.__suaUser = null;
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+}
+function syncHeader() {
+  const s = getSession();
+  const loggedIn = !!s;
+  document.querySelectorAll('[data-action="open-auth"], [data-action="login"], [data-action="signup"]').forEach(el => {
+    if (el) el.style.display = loggedIn ? 'none' : '';
+  });
+  const chip = document.querySelector('#userChip, .user-chip, [data-action="open-workspace"]');
+  if (chip) chip.style.display = loggedIn ? '' : 'none';
+  if (loggedIn && s.user) {
+    const nameEl = document.querySelector('#userChipName, .user-chip-name');
+    if (nameEl) nameEl.textContent = s.user.name || s.user.owner || 'Account';
   }
+}
+document.addEventListener('DOMContentLoaded', () => { syncHeader(); });
+// ===== END SESSION HELPERS =====
 
   function loadSession() {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    if (saved && saved.loggedIn && saved.business) {
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && saved.loggedIn && saved.business) {
+        state.auth.loggedIn = true;
+        Object.assign(state.business, saved.business);
+        if (Array.isArray(saved.sentEmails)) state.sentEmails = saved.sentEmails;
+        if (saved.shortlist) state.shortlist = saved.shortlist;
+        if (Array.isArray(saved.applications)) state.applications = saved.applications;
+        if (Array.isArray(saved.applicants)) state.applicants = saved.applicants;
+      }
+    }
+    // Fallback: if sessionStorage was cleared, restore from the stored JWT/user
+    const s = getSession();
+    if (s && s.user && !state.auth.loggedIn) {
       state.auth.loggedIn = true;
-      Object.assign(state.business, saved.business);
-      if (Array.isArray(saved.sentEmails)) state.sentEmails = saved.sentEmails;
-      if (saved.shortlist) state.shortlist = saved.shortlist;
-      if (Array.isArray(saved.applications)) state.applications = saved.applications;   // 👈 ADD THIS LINE
-       if (Array.isArray(saved.applicants)) state.applicants = saved.applicants;
+      Object.assign(state.business, s.user);
+      const uid = s.user._id || s.user.id;
+      if (uid) state.business._id = String(uid);
     }
   } catch (_) {}
 }
@@ -1685,32 +1760,32 @@ const d = document.getElementById(id);
   }
 
   function renderProfileReadView() {
-  try {
-    const b = state.business;
-    safeSetText('#prOwner', b.owner || 'Not added yet');
-    safeSetText('#prName', b.name || 'Not added yet');
-    safeSetText('#prType', b.type || 'Not added yet');
-    safeSetText('#prLocation', [b.city, b.state].filter(Boolean).join(', ') || 'Not added yet');
-    safeSetText('#prPhone', b.phone || 'Not added yet');
-    safeSetText('#prEmail', b.email ? (b.email + (b.emailVerified !== false ? ' (Verified)' : ' (Unverified)')) : 'Not added yet');
-    safeSetText('#prGst', b.gst || 'Not added yet');
-    safeSetText('#prPlan', b.plan || 'Standard Free');
-    safeSetText('#prDesc', b.description || 'Not added yet');
-    
-    const evStatus = $('#profileEmailStatus');
-    const evControls = $('#profileEmailVerifyControls');
-    const evHint = $('#profileEmailHint');
-    const isVerified = !!(b.email && b.emailVerified !== false);
-    if (evStatus) {
-      evStatus.textContent = isVerified ? 'Verified' : 'Verification needed';
-      evStatus.className = 'status ' + (isVerified ? '' : 'pending');
+    try {
+      const b = state.business;
+      safeSetText('#prOwner', b.owner || 'Not added yet');
+      safeSetText('#prName', b.name || 'Not added yet');
+      safeSetText('#prType', b.type || 'Not added yet');
+      safeSetText('#prLocation', [b.city, b.state].filter(Boolean).join(', ') || 'Not added yet');
+      safeSetText('#prPhone', b.phone || 'Not added yet');
+      safeSetText('#prEmail', b.email ? (b.email + (b.emailVerified !== false ? ' (Verified)' : ' (Unverified)')) : 'Not added yet');
+      safeSetText('#prGst', b.gst || 'Not added yet');
+      safeSetText('#prPlan', b.plan || 'Standard Free');
+      safeSetText('#prDesc', b.description || 'Not added yet');
+
+      const evStatus = $('#profileEmailStatus');
+      const evControls = $('#profileEmailVerifyControls');
+      const evHint = $('#profileEmailHint');
+      const isVerified = !!(b.email && b.emailVerified !== false);
+      if (evStatus) {
+        evStatus.textContent = isVerified ? 'Verified' : 'Verification needed';
+        evStatus.className = 'status ' + (isVerified ? '' : 'pending');
+      }
+      if (evControls) evControls.hidden = isVerified || !b.email;
+      if (evHint) evHint.textContent = isVerified ? ('Verified (' + b.email + '). You receive automatic alerts.') : (b.email ? ('Click below to send a 6-digit code to ' + b.email + '.') : 'Add an email address via Edit Profile.');
+    } catch (err) {
+      console.warn('renderProfileReadView error:', err);
     }
-    if (evControls) evControls.hidden = isVerified || !b.email;
-    if (evHint) evHint.textContent = isVerified ? ('Verified (' + b.email + '). You receive automatic alerts.') : (b.email ? ('Click below to send a 6-digit code to ' + b.email + '.') : 'Add an email address via Edit Profile.');
-  } catch (err) {
-    console.warn('renderProfileReadView error:', err);
   }
-}
 
   function syncProfileForm() {
     const form = $('#profileForm');
@@ -1727,118 +1802,120 @@ const d = document.getElementById(id);
   }
 
   function renderVerification() {
-  try {
-    const customCount = state.products.filter(p => p.isCustom).length;
-    const res = SU.calculateVerification(state.business, customCount);
-    const pctText = res.percent + '%';
-    const hasPlan = !!state.business.plan;
-    
-    // Rail verification elements
-    safeSetText('#railVerifyBadge', pctText);
-    safeSetText('#railVerifyPercent', pctText);
-    const rBar = $('#railVerifyBar');
-    if (rBar) rBar.style.width = pctText;
-    const rWrap = $('#railVerifyBarWrap');
-    if (rWrap) rWrap.setAttribute('aria-valuenow', String(res.percent));
-    safeSetText('#railVerifyHint', res.isFullyVerified ? 'All checks complete! Your account is 100% Verified.' : (res.total - res.completed) + ' step(s) left to reach 100% Verified.');
-    
-    // Profile verification elements
-    safeSetText('#profileVerifyPercent', pctText);
-    const pBar = $('#profileVerifyBar');
-    if (pBar) pBar.style.width = pctText;
-    const pWrap = $('#profileVerifyBarWrap');
-    if (pWrap) pWrap.setAttribute('aria-valuenow', String(res.percent));
-    const pPill = $('#profileVerifyStatusPill');
-    if (pPill) {
-      pPill.textContent = res.isFullyVerified ? '100% Verified' : pctText + ' Verified';
-      pPill.className = 'status ' + (res.isFullyVerified ? '' : 'pending');
-    }
-    safeSetText('#profileVerifySubtitle', res.isFullyVerified ? 'Congratulations! Suppliers and buyers see your Verified trust badge.' : 'Complete the remaining steps below to reach 100% Verified status.');
-    
-    const list = $('#profileVerifyChecklist');
-    if (list) list.innerHTML = res.steps.map(function (s) {
-      return '<li class="' + (s.done ? 'done' : '') + '"><span class="vc-ico">' + (s.done ? 'OK' : 'O') + '</span><span>' + SU.escapeHtml(s.label) + '</span></li>';
-    }).join('');
-    
-    // Header crown/plan
-    const hCrown = $('#headerCrownBadge');
-    if (hCrown) hCrown.hidden = !hasPlan;
-    const hPlanBtn = $('#headerPlanBtn');
-    const hPlanLabel = $('#headerPlanLabel');
-    if (hPlanBtn && hPlanLabel) {
-      hPlanBtn.classList.toggle('active', hasPlan);
-      hPlanLabel.textContent = hasPlan ? state.business.plan : 'Get Crown';
-    }
-    
-    // Profile plan section
-    const pTitle = $('#profilePlanTitle');
-    const pSubTitle = $('#profilePlanSub');
-    const pBtn = $('#profilePlanBtn');
-    if (pTitle && pSubTitle && pBtn) {
-      pTitle.textContent = hasPlan ? (state.business.plan + ' Active') : 'No Verified Buyer Plan Active';
-      pSubTitle.textContent = hasPlan ? 'Your Verified Buyer Crown is visible on your profile and seller chats.' : 'Get a Crown badge to unlock priority supplier trust & instant chat';
-      pBtn.textContent = hasPlan ? 'Switch Crown Plan' : 'View 3 Crown Plans';
-    }
-  } catch (err) {
-    console.warn('renderVerification error:', err);
-  }
-}
+    try {
+      const customCount = state.products.filter(p => p.isCustom).length;
+      const res = SU.calculateVerification(state.business, customCount);
+      const pctText = res.percent + '%';
+      const hasPlan = !!state.business.plan;
 
- function renderPlans() {
-  $$('#plansGrid .plan-card').forEach(function (card) {
-    const btn = card.querySelector('[data-action="select-plan"]');
-    if (!btn) return;
-    const plan = btn.dataset.plan;
-    const active = state.business.plan === plan;
-    card.classList.toggle('active-plan', active);
-    const short = plan.replace(' Crown', '');
-    btn.textContent = active ? ('✓ ' + short + ' Active') : ('Choose ' + short);
-  });
-}
+      // Rail verification elements
+      safeSetText('#railVerifyBadge', pctText);
+      safeSetText('#railVerifyPercent', pctText);
+      const rBar = $('#railVerifyBar');
+      if (rBar) rBar.style.width = pctText;
+      const rWrap = $('#railVerifyBarWrap');
+      if (rWrap) rWrap.setAttribute('aria-valuenow', String(res.percent));
+      safeSetText('#railVerifyHint', res.isFullyVerified ? 'All checks complete! Your account is 100% Verified.' : (res.total - res.completed) + ' step(s) left to reach 100% Verified.');
 
- function syncAuthUI() {
-  try {
-    const loggedIn = !!state.auth.loggedIn;
-    document.body.classList.toggle('is-logged-in', loggedIn);
-    document.body.classList.toggle('is-guest', !loggedIn);
-    const hName = $('#headerBusinessName');
-    if (hName) hName.textContent = state.business.name || 'My Business';
-    $$('[data-initials]').forEach(el => { if (el) el.textContent = SU.initials(state.business.owner || state.business.name); });
-    const pill = $('#memberWelcomePill');
-    const title = $('#memberHeroTitle');
-    if (pill && title && loggedIn) {
-      pill.textContent = 'Welcome back, ' + (state.business.owner || state.business.name) + ' - ' + (state.business.city || 'India');
-      title.textContent = state.business.name + ' - Source stock & close direct deals';
+      // Profile verification elements
+      safeSetText('#profileVerifyPercent', pctText);
+      const pBar = $('#profileVerifyBar');
+      if (pBar) pBar.style.width = pctText;
+      const pWrap = $('#profileVerifyBarWrap');
+      if (pWrap) pWrap.setAttribute('aria-valuenow', String(res.percent));
+      const pPill = $('#profileVerifyStatusPill');
+      if (pPill) {
+        pPill.textContent = res.isFullyVerified ? '100% Verified' : pctText + ' Verified';
+        pPill.className = 'status ' + (res.isFullyVerified ? '' : 'pending');
+      }
+      safeSetText('#profileVerifySubtitle', res.isFullyVerified ? 'Congratulations! Suppliers and buyers see your Verified trust badge.' : 'Complete the remaining steps below to reach 100% Verified status.');
+
+      const list = $('#profileVerifyChecklist');
+      if (list) list.innerHTML = res.steps.map(function (s) {
+        return '<li class="' + (s.done ? 'done' : '') + '"><span class="vc-ico">' + (s.done ? 'OK' : 'O') + '</span><span>' + SU.escapeHtml(s.label) + '</span></li>';
+      }).join('');
+
+      // Header crown/plan
+      const hCrown = $('#headerCrownBadge');
+      if (hCrown) hCrown.hidden = !hasPlan;
+      const hPlanBtn = $('#headerPlanBtn');
+      const hPlanLabel = $('#headerPlanLabel');
+      if (hPlanBtn && hPlanLabel) {
+        hPlanBtn.classList.toggle('active', hasPlan);
+        hPlanLabel.textContent = hasPlan ? state.business.plan : 'Get Crown';
+      }
+
+      // Profile plan section
+      const pTitle = $('#profilePlanTitle');
+      const pSubTitle = $('#profilePlanSub');
+      const pBtn = $('#profilePlanBtn');
+      if (pTitle && pSubTitle && pBtn) {
+        pTitle.textContent = hasPlan ? (state.business.plan + ' Active') : 'No Verified Buyer Plan Active';
+        pSubTitle.textContent = hasPlan ? 'Your Verified Buyer Crown is visible on your profile and seller chats.' : 'Get a Crown badge to unlock priority supplier trust & instant chat';
+        pBtn.textContent = hasPlan ? 'Switch Crown Plan' : 'View 3 Crown Plans';
+      }
+    } catch (err) {
+      console.warn('renderVerification error:', err);
     }
-    if (!loggedIn) {
-      state.inboxOpen = false;
-      const win = $('#inboxWindow');
-      if (win) win.hidden = true;
-      showPage('marketplace');
-    } else {
-      const gateBanner = $('#guestGateBanner');
-      if (gateBanner) gateBanner.hidden = true;
-      renderProfileReadView();
-      setProfileEditMode(state.profileEditing);
-      renderVerification();
-      renderPlans();
-      renderInbox();
-      loadServerDeals();
-      loadServerOrders();
-      loadMyApplicants();
-    }
-    renderProducts();
-    loadServerProducts();
-    renderOpportunities();
-    renderMyOpportunities();
-    updateBadges();
-    renderWelcomeShowcase(); 
-    renderWelcomeFranchiseCards();
-    renderWelcomeFranchiseCards();
-  } catch (err) {
-    console.error('syncAuthUI error:', err);
   }
-}
+
+  function renderPlans() {
+    $$('#plansGrid .plan-card').forEach(function (card) {
+      const btn = card.querySelector('[data-action="select-plan"]');
+      if (!btn) return;
+      const plan = btn.dataset.plan;
+      const active = state.business.plan === plan;
+      card.classList.toggle('active-plan', active);
+      const short = plan.replace(' Crown', '');
+      btn.textContent = active ? ('✓ ' + short + ' Active') : ('Choose ' + short);
+    });
+  }
+
+  function syncAuthUI() {
+    try {
+      const loggedIn = !!state.auth.loggedIn;
+      document.body.classList.toggle('is-logged-in', loggedIn);
+      document.body.classList.toggle('is-guest', !loggedIn);
+      const hName = $('#headerBusinessName');
+      if (hName) hName.textContent = state.business.name || 'My Business';
+      $$('[data-initials]').forEach(el => {
+        if (el) el.textContent = SU.initials(state.business.owner || state.business.name);
+      });
+      const pill = $('#memberWelcomePill');
+      const title = $('#memberHeroTitle');
+      if (pill && title && loggedIn) {
+        pill.textContent = 'Welcome back, ' + (state.business.owner || state.business.name) + ' - ' + (state.business.city || 'India');
+        title.textContent = state.business.name + ' - Source stock & close direct deals';
+      }
+      if (!loggedIn) {
+        state.inboxOpen = false;
+        const win = $('#inboxWindow');
+        if (win) win.hidden = true;
+        showPage('marketplace');
+      } else {
+        const gateBanner = $('#guestGateBanner');
+        if (gateBanner) gateBanner.hidden = true;
+        renderProfileReadView();
+        setProfileEditMode(state.profileEditing);
+        renderVerification();
+        renderPlans();
+        renderInbox();
+        loadServerDeals();
+        loadServerOrders();
+        loadMyApplicants();
+      }
+      renderProducts();
+      loadServerProducts();
+      renderOpportunities();
+      renderMyOpportunities();
+      updateBadges();
+      renderWelcomeShowcase();
+      renderWelcomeFranchiseCards();
+      renderWelcomeFranchiseCards();
+    } catch (err) {
+      console.error('syncAuthUI error:', err);
+    }
+  }
   /* robust _id extraction: works with _id, id, or nested user */
   function loginAsUser(profileUpdates, message) {
     Object.assign(state.business, profileUpdates);
@@ -1854,17 +1931,23 @@ const d = document.getElementById(id);
     closeDialogs();
     syncAuthUI();
     sendUserEmailNotification('Signed in to SignUpAlpha Network', 'You signed in as ' + (state.business.owner || state.business.name) + '.', null, true);
-    saveSession();
+    //saveSession();
     toast(message || ('Welcome, ' + (state.business.owner || state.business.name) + '!'));
   }
 
   function logoutUser() {
-    API.clearToken();
-    state.auth.loggedIn = false;
-    state.inboxOpen = false;
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch (_) {}
+  API.clearToken();
+  
+  // === STEP 3: Clear JWT & User from localStorage ===
+  clearSession();
+  syncHeader();
+  // ================================================
+
+  state.auth.loggedIn = false;
+  state.inboxOpen = false;
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch (_) {}
     closeRail();
     closeDialogs();
     syncAuthUI();
@@ -2142,20 +2225,20 @@ const d = document.getElementById(id);
       t.classList.toggle('active', state.filters.verified);
       t.setAttribute('aria-pressed', String(state.filters.verified));
       renderProducts();
-    }  else if (action === 'open-listing') {
-  closeRail();
-  const form = $('#listingForm');
-  form.reset();
-  $('#lfEditId').value = '';
-  $('#listingTitle').textContent = 'Post Product to Sell';
-  //$('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
-  const submitBtn = $('#listingSubmitBtn');
-if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
-  $('#listingError').hidden = true;
-  clearListingPhoto();
-  updateListingPreview();
-  openDialog('listingDialog');
-} else if (action === 'edit-listing') {
+    } else if (action === 'open-listing') {
+      closeRail();
+      const form = $('#listingForm');
+      form.reset();
+      $('#lfEditId').value = '';
+      $('#listingTitle').textContent = 'Post Product to Sell';
+      //$('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
+      const submitBtn = $('#listingSubmitBtn');
+      if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
+      $('#listingError').hidden = true;
+      clearListingPhoto();
+      updateListingPreview();
+      openDialog('listingDialog');
+    } else if (action === 'edit-listing') {
       const i = Number(t.dataset.index);
       const l = state.listings[i];
       if (!l) return;
@@ -2164,8 +2247,8 @@ if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">🚀</span> Publi
       $('#lfEditId').value = String(l.id);
       $('#listingTitle').textContent = 'Edit Stock Details';
       //$('#listingSubmitBtn').textContent = '💾 Save Changes';
-     const submitBtn = $('#listingSubmitBtn');
-if (submitBtn) submitBtn.textContent = '💾 Save Changes';
+      const submitBtn = $('#listingSubmitBtn');
+      if (submitBtn) submitBtn.textContent = '💾 Save Changes';
       form.elements.name.value = l.name || '';
       form.elements.category.value = l.category || p.category || 'Electronics';
       form.elements.sellerType.value = p.type || 'Distributor';
@@ -2180,9 +2263,9 @@ if (submitBtn) submitBtn.textContent = '💾 Save Changes';
       const img = l.image || p.image;
       if (img) showListingPhoto(img);
       else clearListingPhoto();
-        updateListingPreview();
+      updateListingPreview();
       openDialog('listingDialog');
-    
+
     } else if (action === 'pick-photo') {
       e.stopPropagation();
       $('#lfImage').click();
@@ -2195,66 +2278,70 @@ if (submitBtn) submitBtn.textContent = '💾 Save Changes';
     } else if (action === 'remove-opp-photo') {
       e.stopPropagation();
       clearOppPhoto();
-    }  else if (action === 'remove-opp-pdf') {
-  e.stopPropagation();
-  clearOppPdf();
-} else if (action === 'open-opportunity') {
+    } else if (action === 'remove-opp-pdf') {
+      e.stopPropagation();
+      clearOppPdf();
+    } else if (action === 'open-opportunity') {
       const form = $('#opportunityForm');
       form.reset();
       $('#ofEditId').value = '';
       $('#ofSpaceGroup').hidden = true;
       $('#opportunityTitle').textContent = 'Post a partner opportunity';
-     // $('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
+      // $('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
       const submitBtn = $('#listingSubmitBtn');
-if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
-     $('#opportunityError').hidden = true;
+      if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">🚀</span> Publish Product';
+      $('#opportunityError').hidden = true;
       clearOppPhoto();
       clearOppMedia();
       openDialog('opportunityDialog');
-    }  else if (action === 'edit-opportunity') {
-  if (!state.auth.loggedIn) {
-    promptGuestAuth('Sign in to edit your posted opportunity.');
-    return;
-  }
-  const o = state.opportunities.find(x => x.id === t.dataset.id);
-  if (!o) return;
-  if (!SU.isOpportunityOwner(o, state.business.name)) {
-    toast('You can only edit your own posted opportunities.', true);
-    return;
-  }
-  const form = $('#opportunityForm');
-  $('#ofEditId').value = o.id;
-  $('#opportunityTitle').textContent = 'Edit My Franchise / Opportunity';
- //$('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">💾</span> Save Changes';
- const submitBtn = $('#listingSubmitBtn');
-if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">💾</span> Save Changes';
- form.elements.kind.value = o.kind || 'franchise';
-  form.elements.title.value = o.title || '';
-  form.elements.category.value = o.category || 'Food';
-  form.elements.city.value = o.city || '';
-  form.elements.area.value = o.area || '';
-  form.elements.investMin.value = o.investMin || '';
-  form.elements.investMax.value = o.investMax || '';
-  form.elements.space.value = o.space || '';
-  $('#ofSpaceGroup').hidden = o.kind !== 'warehouse';
-  form.elements.terms.value = o.terms || '';
-  form.elements.description.value = o.description || '';
-  
-  // Load image
-  if (o.mediaType === 'video' && o.video) showOppVideo(o.video);
-else { clearOppVideo(); if (o.image) showOppPhoto(o.image); else clearOppPhoto(); }
-  if (o.pdf) showOppPdf(o.pdf, o.pdfName || 'document.pdf');
-else clearOppPdf();
-  // 👇 Load video if exists
-  if (o.mediaType === 'video' && o.video) {
-    showOppVideo(o.video);
-  } else {
-    clearOppVideo();
-  }
-  
-  $('#opportunityError').hidden = true;
-  openDialog('opportunityDialog');
-} else if (action === 'toast') toast(t.dataset.message || 'Done');
+    } else if (action === 'edit-opportunity') {
+      if (!state.auth.loggedIn) {
+        promptGuestAuth('Sign in to edit your posted opportunity.');
+        return;
+      }
+      const o = state.opportunities.find(x => x.id === t.dataset.id);
+      if (!o) return;
+      if (!SU.isOpportunityOwner(o, state.business.name)) {
+        toast('You can only edit your own posted opportunities.', true);
+        return;
+      }
+      const form = $('#opportunityForm');
+      $('#ofEditId').value = o.id;
+      $('#opportunityTitle').textContent = 'Edit My Franchise / Opportunity';
+      //$('#listingSubmitBtn').innerHTML = '<span class="lf-pub-ico">💾</span> Save Changes';
+      const submitBtn = $('#listingSubmitBtn');
+      if (submitBtn) submitBtn.innerHTML = '<span class="lf-pub-ico">💾</span> Save Changes';
+      form.elements.kind.value = o.kind || 'franchise';
+      form.elements.title.value = o.title || '';
+      form.elements.category.value = o.category || 'Food';
+      form.elements.city.value = o.city || '';
+      form.elements.area.value = o.area || '';
+      form.elements.investMin.value = o.investMin || '';
+      form.elements.investMax.value = o.investMax || '';
+      form.elements.space.value = o.space || '';
+      $('#ofSpaceGroup').hidden = o.kind !== 'warehouse';
+      form.elements.terms.value = o.terms || '';
+      form.elements.description.value = o.description || '';
+
+      // Load image
+      if (o.mediaType === 'video' && o.video) showOppVideo(o.video);
+      else {
+        clearOppVideo();
+        if (o.image) showOppPhoto(o.image);
+        else clearOppPhoto();
+      }
+      if (o.pdf) showOppPdf(o.pdf, o.pdfName || 'document.pdf');
+      else clearOppPdf();
+      // 👇 Load video if exists
+      if (o.mediaType === 'video' && o.video) {
+        showOppVideo(o.video);
+      } else {
+        clearOppVideo();
+      }
+
+      $('#opportunityError').hidden = true;
+      openDialog('opportunityDialog');
+    } else if (action === 'toast') toast(t.dataset.message || 'Done');
     else if (action === 'wish') {
       e.stopPropagation();
       const id = String(t.dataset.id);
@@ -2310,58 +2397,108 @@ else clearOppPdf();
       renderDealRoom(t.dataset.id);
       openDialog('dealRoomDialog');
     } else if (action === 'deal-accept') {
-  const d = findDeal(t.dataset.id);
-  if (!d) return;
-  const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id));   // 👈 guard
-  try {
-    if (isRealDeal) {
-      const updated = await API.respondDeal(d.id, { action: 'accept' });
-      d.status = updated.status; d.history = updated.history;
-    } else {
-      d.status = 'Accepted';
-      d.history.push({ who: d.direction === 'received' ? 'Seller' : 'Buyer', actor: state.business.name, price: d.offerPrice, text: 'Deal accepted at ' + SU.money(d.offerPrice) + '/unit. Order confirmed!', time: 'Just now' });
-    }
-    const isBuyer = d.direction === 'sent';
-    const sellerId = isBuyer ? d.sellerId : state.business._id;
-    const isValidSeller = sellerId && /^[0-9a-f]{24}$/i.test(String(sellerId));
-    const orderPayload = {
-      dealId: d.id,
-      seller: isValidSeller ? sellerId : undefined,
-      sellerName: isBuyer ? d.counterparty : state.business.name,
-      productName: d.product,
-      productId: d.productId && /^[0-9a-f]{24}$/i.test(String(d.productId)) ? d.productId : undefined,
-      qty: d.qty, unit: d.unit, pricePerUnit: d.offerPrice,
-      total: SU.calculateDealTotal(d.qty, d.offerPrice), status: 'Confirmed'
-    };
-    console.log('📦 Sending order payload:', orderPayload);
-    const createdOrder = await API.createOrder(orderPayload);
-    state.orders.unshift({ id: createdOrder._id, product: d.product, business: d.counterparty, qty: d.qty + ' ' + d.unit, total: createdOrder.total, date: 'Just now', status: 'Confirmed' });
-    renderDeals(); renderDealRoom(d.id); renderOrders();
-    toast('Deal accepted & Order created!');
-  } catch (err) {
-    console.error('❌ Order creation failed:', err);
-    d.status = 'Accepted';
-    d.history.push({ who: d.direction === 'received' ? 'Seller' : 'Buyer', actor: state.business.name, price: d.offerPrice, text: 'Deal accepted at ' + SU.money(d.offerPrice) + '/unit. Order confirmed!', time: 'Just now' });
-    state.orders.unshift({ id: 'NET-' + (10082 + state.orders.length), product: d.product, business: d.counterparty, qty: d.qty + ' ' + d.unit, total: SU.calculateDealTotal(d.qty, d.offerPrice), date: 'Today', status: 'Confirmed' });
-    renderDeals(); renderDealRoom(d.id); renderOrders();
-    toast('Deal accepted locally (seed data).');
-  }
-} else if (action === 'deal-close') {
-  const d = findDeal(t.dataset.id);
-  if (!d) return;
-  const act = d.direction === 'received' ? 'decline' : 'cancel';
-  const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id));   // 👈 guard
-  try {
-    if (isRealDeal) {
-      const updated = await API.respondDeal(d.id, { action: act });
-      d.status = updated.status; d.history = updated.history;
-    } else { throw new Error('seed'); }
-  } catch (_) {
-    d.status = d.direction === 'received' ? 'Declined' : 'Cancelled';
-    d.history.push({ who: d.direction === 'received' ? 'Seller' : 'Buyer', actor: state.business.name, text: 'Deal marked ' + d.status.toLowerCase() + '.', time: 'Just now' });
-  }
-  renderDeals(); renderDealRoom(d.id); toast('Deal closed.');
-}else if (action === 'mark-delivered') {
+      const d = findDeal(t.dataset.id);
+      if (!d) return;
+      const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id)); // 👈 guard
+      try {
+        if (isRealDeal) {
+          const updated = await API.respondDeal(d.id, {
+            action: 'accept'
+          });
+          d.status = updated.status;
+          d.history = updated.history;
+        } else {
+          d.status = 'Accepted';
+          d.history.push({
+            who: d.direction === 'received' ? 'Seller' : 'Buyer',
+            actor: state.business.name,
+            price: d.offerPrice,
+            text: 'Deal accepted at ' + SU.money(d.offerPrice) + '/unit. Order confirmed!',
+            time: 'Just now'
+          });
+        }
+        const isBuyer = d.direction === 'sent';
+        const sellerId = isBuyer ? d.sellerId : state.business._id;
+        const isValidSeller = sellerId && /^[0-9a-f]{24}$/i.test(String(sellerId));
+        const orderPayload = {
+          dealId: d.id,
+          seller: isValidSeller ? sellerId : undefined,
+          sellerName: isBuyer ? d.counterparty : state.business.name,
+          productName: d.product,
+          productId: d.productId && /^[0-9a-f]{24}$/i.test(String(d.productId)) ? d.productId : undefined,
+          qty: d.qty,
+          unit: d.unit,
+          pricePerUnit: d.offerPrice,
+          total: SU.calculateDealTotal(d.qty, d.offerPrice),
+          status: 'Confirmed'
+        };
+        console.log('📦 Sending order payload:', orderPayload);
+        const createdOrder = await API.createOrder(orderPayload);
+        state.orders.unshift({
+          id: createdOrder._id,
+          product: d.product,
+          business: d.counterparty,
+          qty: d.qty + ' ' + d.unit,
+          total: createdOrder.total,
+          date: 'Just now',
+          status: 'Confirmed'
+        });
+        renderDeals();
+        renderDealRoom(d.id);
+        renderOrders();
+        toast('Deal accepted & Order created!');
+      } catch (err) {
+        console.error('❌ Order creation failed:', err);
+        d.status = 'Accepted';
+        d.history.push({
+          who: d.direction === 'received' ? 'Seller' : 'Buyer',
+          actor: state.business.name,
+          price: d.offerPrice,
+          text: 'Deal accepted at ' + SU.money(d.offerPrice) + '/unit. Order confirmed!',
+          time: 'Just now'
+        });
+        state.orders.unshift({
+          id: 'NET-' + (10082 + state.orders.length),
+          product: d.product,
+          business: d.counterparty,
+          qty: d.qty + ' ' + d.unit,
+          total: SU.calculateDealTotal(d.qty, d.offerPrice),
+          date: 'Today',
+          status: 'Confirmed'
+        });
+        renderDeals();
+        renderDealRoom(d.id);
+        renderOrders();
+        toast('Deal accepted locally (seed data).');
+      }
+    } else if (action === 'deal-close') {
+      const d = findDeal(t.dataset.id);
+      if (!d) return;
+      const act = d.direction === 'received' ? 'decline' : 'cancel';
+      const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id)); // 👈 guard
+      try {
+        if (isRealDeal) {
+          const updated = await API.respondDeal(d.id, {
+            action: act
+          });
+          d.status = updated.status;
+          d.history = updated.history;
+        } else {
+          throw new Error('seed');
+        }
+      } catch (_) {
+        d.status = d.direction === 'received' ? 'Declined' : 'Cancelled';
+        d.history.push({
+          who: d.direction === 'received' ? 'Seller' : 'Buyer',
+          actor: state.business.name,
+          text: 'Deal marked ' + d.status.toLowerCase() + '.',
+          time: 'Just now'
+        });
+      }
+      renderDeals();
+      renderDealRoom(d.id);
+      toast('Deal closed.');
+    } else if (action === 'mark-delivered') {
       const idx = Number(t.dataset.index);
       const o = state.orders[idx];
       if (!o) return;
@@ -2598,66 +2735,80 @@ else clearOppPdf();
         t.textContent = state.restockAlerts[id] ? "Will notify you" : 'Notify me when in stock';
       }
       toast(state.restockAlerts[id] ? ("We will notify you when \"" + p.name + "\" is back in stock!") : ('Stock alert removed for "' + p.name + '".'));
-    }  else if (action === 'download-brochure') {
-  const o = state.opportunities.find(x => x.id === t.dataset.id);
-  if (!o) return;
-  const safeName = String(o.title || 'Franchise').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+    } else if (action === 'download-brochure') {
+      const o = state.opportunities.find(x => x.id === t.dataset.id);
+      if (!o) return;
+      const safeName = String(o.title || 'Franchise').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  // 👇 If the owner uploaded a real PDF, download THAT
-  if (o.pdf) {
-    const link = document.createElement('a');
-    link.href = o.pdf;
-    link.download = (o.pdfName || (safeName + '-Brochure.pdf'));
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast('Downloading your uploaded brochure (PDF)');
-    return;
-  }
+      // 👇 If the owner uploaded a real PDF, download THAT
+      if (o.pdf) {
+        const link = document.createElement('a');
+        link.href = o.pdf;
+        link.download = (o.pdfName || (safeName + '-Brochure.pdf'));
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast('Downloading your uploaded brochure (PDF)');
+        return;
+      }
 
-  // Fallback: generate a PDF from the opportunity data
-  const pdfBytes = SU.buildFranchiseBrochurePdf(o);
-  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = safeName + '-Brochure.pdf';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  toast('Downloading ' + o.title + ' brochure (PDF)');
-} else if (action === 'apply') {
-  const o = state.opportunities.find(x => x.id === t.dataset.id);
-  if (!o) return;
-  if (!state.auth.loggedIn) {
-    promptGuestAuth('Please sign up or log in to apply for this opportunity.', 'signup');
-    return;
-  }
-  const form = $('#applyForm');
-  form.elements.oppId.value = o.id;
-  form.elements.oppTitle.value = o.title;
-  // 👇 pre-fill from your profile
-  if (form.elements.name) form.elements.name.value = state.business.owner || '';
-  if (form.elements.business) form.elements.business.value = state.business.name || '';
-  if (form.elements.city) form.elements.city.value = state.business.city || '';
-  if (form.elements.phone) form.elements.phone.value = state.business.phone || '';
-  if (form.elements.email) form.elements.email.value = state.business.email || '';
-  $('#applyError').hidden = true;
-  openDialog('applyDialog');
-} else if (action === 'view-franchise') {
+      // Fallback: generate a PDF from the opportunity data
+      const pdfBytes = SU.buildFranchiseBrochurePdf(o);
+      const blob = new Blob([pdfBytes], {
+        type: 'application/pdf'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = safeName + '-Brochure.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+      toast('Downloading ' + o.title + ' brochure (PDF)');
+    } else if (action === 'apply') {
+      const o = state.opportunities.find(x => x.id === t.dataset.id);
+      if (!o) return;
+      if (!state.auth.loggedIn) {
+        promptGuestAuth('Please sign up or log in to apply for this opportunity.', 'signup');
+        return;
+      }
+      const form = $('#applyForm');
+      form.elements.oppId.value = o.id;
+      form.elements.oppTitle.value = o.title;
+      // 👇 pre-fill from your profile
+      if (form.elements.name) form.elements.name.value = state.business.owner || '';
+      if (form.elements.business) form.elements.business.value = state.business.name || '';
+      if (form.elements.city) form.elements.city.value = state.business.city || '';
+      if (form.elements.phone) form.elements.phone.value = state.business.phone || '';
+      if (form.elements.email) form.elements.email.value = state.business.email || '';
+      $('#applyError').hidden = true;
+      openDialog('applyDialog');
+    } else if (action === 'view-franchise') {
       const o = state.opportunities.find(x => x.id === t.dataset.id);
       if (!o) return;
 
       //$('#fdImage').src = o.image || 'assets/cat-all.jpg';
-      const fdImg = $('#fdImage'), fdVid = $('#fdVideo');
-if (o.mediaType === 'video' && o.video) {
-  if (fdVid) { fdVid.src = o.video; fdVid.hidden = false; }
-  if (fdImg) fdImg.hidden = true;
-} else {
-  if (fdImg) { fdImg.src = o.image || 'assets/cat-all.jpg'; fdImg.hidden = false; }
-  if (fdVid) { fdVid.src = ''; fdVid.hidden = true; }
-}
+      const fdImg = $('#fdImage'),
+        fdVid = $('#fdVideo');
+      if (o.mediaType === 'video' && o.video) {
+        if (fdVid) {
+          fdVid.src = o.video;
+          fdVid.hidden = false;
+        }
+        if (fdImg) fdImg.hidden = true;
+      } else {
+        if (fdImg) {
+          fdImg.src = o.image || 'assets/cat-all.jpg';
+          fdImg.hidden = false;
+        }
+        if (fdVid) {
+          fdVid.src = '';
+          fdVid.hidden = true;
+        }
+      }
       $('#fdTitle').textContent = o.title;
       $('#fdCompany').textContent = 'by ' + o.company + (o.area ? ' · ' + o.area : '');
       $('#fdInvest').textContent = o.investMax > 0 ? '₹' + o.investMin + '-' + o.investMax + ' L' : 'Contact';
@@ -2669,84 +2820,82 @@ if (o.mediaType === 'video' && o.video) {
       $('#fdApplyBtn').dataset.id = o.id;
 
       openDialog('franchiseDetailsDialog');
-    }  else if (action === 'applicant') {
-  const a = state.applicants.find(x => x.id === t.dataset.id);
-  if (!a) return;
-  const newStatus = t.dataset.status;
-  const isReal = /^[0-9a-f]{24}$/i.test(String(a.id));
-  if (isReal) {
-    API.updateApplicationStatus(a.id, newStatus).then(() => {
-      a.status = newStatus;
-      renderMyOpportunities();
-      toast('Applicant marked ' + newStatus);
-    }).catch(err => toast('Could not update: ' + err.message));
-  } else {
-    a.status = newStatus;
-    renderMyOpportunities();
-    toast('Applicant marked ' + newStatus + ' (locally).');
-  }
-}else if (action === 'toggle-post') {
-  const o = state.opportunities.find(x => x.id === t.dataset.id);
-  if (!o) return;
-  if (!state.auth.loggedIn || !SU.isOpportunityOwner(o, state.business.name)) {
-    toast('Only the owner can change status.', true);
-    return;
-  }
-  const isReal = /^[0-9a-f]{24}$/i.test(o.id);
-  if (isReal) {
-    API.toggleOpportunity(o.id).then(res => {
-      o.status = res.status;
-      renderMyOpportunities();
+    } else if (action === 'applicant') {
+      const a = state.applicants.find(x => x.id === t.dataset.id);
+      if (!a) return;
+      const newStatus = t.dataset.status;
+      const isReal = /^[0-9a-f]{24}$/i.test(String(a.id));
+      if (isReal) {
+        API.updateApplicationStatus(a.id, newStatus).then(() => {
+          a.status = newStatus;
+          renderMyOpportunities();
+          toast('Applicant marked ' + newStatus);
+        }).catch(err => toast('Could not update: ' + err.message));
+      } else {
+        a.status = newStatus;
+        renderMyOpportunities();
+        toast('Applicant marked ' + newStatus + ' (locally).');
+      }
+    } else if (action === 'toggle-post') {
+      const o = state.opportunities.find(x => x.id === t.dataset.id);
+      if (!o) return;
+      if (!state.auth.loggedIn || !SU.isOpportunityOwner(o, state.business.name)) {
+        toast('Only the owner can change status.', true);
+        return;
+      }
+      const isReal = /^[0-9a-f]{24}$/i.test(o.id);
+      if (isReal) {
+        API.toggleOpportunity(o.id).then(res => {
+          o.status = res.status;
+          renderMyOpportunities();
+          renderOpportunities();
+          toast('Status changed to ' + o.status);
+        }).catch(err => {
+          toast('Could not update: ' + err.message);
+        });
+      } else {
+        o.status = o.status === 'Closed' ? 'Open' : 'Closed';
+        renderMyOpportunities();
+        toast('Status changed locally.');
+      }
+    } else if (action === 'opp-view') {
+      oppView = t.dataset.view;
+      $$('[data-action="opp-view"]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
+      const mine = oppView === 'mine';
+      $('#oppBrowse').hidden = mine;
+      $('#oppMine').hidden = !mine;
+      if (!mine) {
+        renderOpportunities();
+      } else {
+        renderMyOpportunities();
+        if (typeof loadMyApplicants === 'function') {
+          loadMyApplicants();
+          loadMyApplications();
+        }
+      }
+    } else if (action === 'wf-tab') {
+      wfView = t.dataset.wfview;
+      $$('.wf-tab').forEach(b => {
+        const isActive = b.dataset.wfview === wfView;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+      renderWelcomeFranchiseCards();
+    } else if (action === 'opp-reset') {
+      if ($('#oppSearch')) $('#oppSearch').value = '';
+      if ($('#oppCity')) $('#oppCity').value = '';
+      oppCategory = 'All';
+      renderOppCatRail();
       renderOpportunities();
-      toast('Status changed to ' + o.status);
-    }).catch(err => {
-      toast('Could not update: ' + err.message);
-    });
-  } else {
-    o.status = o.status === 'Closed' ? 'Open' : 'Closed';
-    renderMyOpportunities();
-    toast('Status changed locally.');
-  }
-}  else if (action === 'opp-view') {
-  oppView = t.dataset.view;
-  $$('[data-action="opp-view"]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
-  const mine = oppView === 'mine';
-  $('#oppBrowse').hidden = mine;
-  $('#oppMine').hidden = !mine;
-  if (!mine) {
-    renderOpportunities();
-  } else {
-    renderMyOpportunities();
-    if (typeof loadMyApplicants === 'function') {
-      loadMyApplicants();
-      loadMyApplications(); 
-    }
-  }
-}else if (action === 'wf-tab') {
-  wfView = t.dataset.wfview;
-  $$('.wf-tab').forEach(b => {
-    const isActive = b.dataset.wfview === wfView;
-    b.classList.toggle('active', isActive);
-    b.setAttribute('aria-pressed', String(isActive));
-  });
-  renderWelcomeFranchiseCards();
-} 
-
-else if (action === 'opp-reset') {
-  if ($('#oppSearch')) $('#oppSearch').value = '';
-  if ($('#oppCity')) $('#oppCity').value = '';
-  oppCategory = 'All';
-  renderOppCatRail();
-  renderOpportunities();
-} else if (action === 'opp-cat') {
-  oppCategory = t.dataset.cat;
-  renderOppCatRail();
-  renderOpportunities();
-} else if (action === 'opp-cat') {
-  oppCategory = t.dataset.cat;
-  renderOppCatRail();
-  renderOpportunities();
-} else if (action === 'simulate-applicant') {
+    } else if (action === 'opp-cat') {
+      oppCategory = t.dataset.cat;
+      renderOppCatRail();
+      renderOpportunities();
+    } else if (action === 'opp-cat') {
+      oppCategory = t.dataset.cat;
+      renderOppCatRail();
+      renderOpportunities();
+    } else if (action === 'simulate-applicant') {
       const names = ['Neha Patil', 'Arjun Mehta', 'Priya Deshmukh', 'Vikram Singh'];
       const biz = ['Patil Logistics', 'Mehta Distributors', 'Deshmukh Warehousing', 'Singh Retail'];
       const i = state.applicants.length % names.length;
@@ -2769,36 +2918,46 @@ else if (action === 'opp-reset') {
 
   /* ================= DEAL COUNTER (with local fallback) ================= */
   document.addEventListener('submit', async function (e) {
-  if (e.target.id !== 'dealCounterForm') return;
-  e.preventDefault();
-  const d = findDeal(e.target.dataset.dealId);
-  if (!d) return;
-  const f = new FormData(e.target);
-  const price = Number(f.get('price'));
-  const note = String(f.get('note') || '').trim();
-  const who = d.direction === 'received' ? 'Seller' : 'Buyer';
-  const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id));   // 👈 NEW LINE
-  try {
-    if (isRealDeal) {                                          // 👈 NEW GUARD
-      const updated = await API.respondDeal(d.id, { action: 'counter', price: price, note: note });
-      d.offerPrice = updated.offerPrice;
-      d.status = updated.status;
-      d.history = updated.history;
-    } else {
-      throw new Error('seed');                                 // 👈 force fallback
+    if (e.target.id !== 'dealCounterForm') return;
+    e.preventDefault();
+    const d = findDeal(e.target.dataset.dealId);
+    if (!d) return;
+    const f = new FormData(e.target);
+    const price = Number(f.get('price'));
+    const note = String(f.get('note') || '').trim();
+    const who = d.direction === 'received' ? 'Seller' : 'Buyer';
+    const isRealDeal = /^[0-9a-f]{24}$/i.test(String(d.id)); // 👈 NEW LINE
+    try {
+      if (isRealDeal) { // 👈 NEW GUARD
+        const updated = await API.respondDeal(d.id, {
+          action: 'counter',
+          price: price,
+          note: note
+        });
+        d.offerPrice = updated.offerPrice;
+        d.status = updated.status;
+        d.history = updated.history;
+      } else {
+        throw new Error('seed'); // 👈 force fallback
+      }
+      renderDeals();
+      renderDealRoom(d.id);
+      toast('Counter offer sent!');
+    } catch (err) {
+      d.offerPrice = price;
+      d.status = 'Countered';
+      d.history.push({
+        who: who,
+        actor: state.business.name,
+        price: price,
+        text: note || ('Counter offer: ' + SU.money(price) + '/unit'),
+        time: 'Just now'
+      });
+      renderDeals();
+      renderDealRoom(d.id);
+      toast('Counter offer saved locally.');
     }
-    renderDeals();
-    renderDealRoom(d.id);
-    toast('Counter offer sent!');
-  } catch (err) {
-    d.offerPrice = price;
-    d.status = 'Countered';
-    d.history.push({ who: who, actor: state.business.name, price: price, text: note || ('Counter offer: ' + SU.money(price) + '/unit'), time: 'Just now' });
-    renderDeals();
-    renderDealRoom(d.id);
-    toast('Counter offer saved locally.');
-  }
-});
+  });
 
   /* ================= PHOTO UPLOAD ================= */
   let uploadedListingImage = '';
@@ -2807,119 +2966,164 @@ else if (action === 'opp-reset') {
   let uploadedOppPdf = '';
   let uploadedOppPdfName = '';
   let currentMediaType = 'image';
- function clearOppVideo() {
-  uploadedOppVideo = '';
-  const input = $('#ofVideo');
-  if (input) input.value = '';
-  const preview = $('#ofVideoPreview');
-  const previewBox = $('#ofVideoPreviewBox');
-  const placeholder = $('#ofVideoPlaceholder');
-  if (preview) preview.src = '';
-  if (previewBox) previewBox.hidden = true;
-  if (placeholder) placeholder.hidden = false;
-}
 
-function showOppVideo(dataUrl) {
-  uploadedOppVideo = dataUrl;
-  currentMediaType = 'video';
-  const preview = $('#ofVideoPreview');
-  const previewBox = $('#ofVideoPreviewBox');
-  const placeholder = $('#ofVideoPlaceholder');
-  if (preview) preview.src = dataUrl;
-  if (previewBox) previewBox.hidden = false;
-  if (placeholder) placeholder.hidden = true;
-  $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
-  const videoBtn = $('#ofMediaVideoBtn');
-  if (videoBtn) videoBtn.classList.add('active');
-  $('#ofImageUploadArea').hidden = true;
-  $('#ofVideoUploadArea').hidden = false;
-}
-
-function clearOppPdf() {
-  uploadedOppPdf = '';
-  uploadedOppPdfName = '';
-  const input = $('#ofPdf');
-  if (input) input.value = '';
-  const box = $('#ofPdfPreviewBox');
-  const ph = $('#ofPdfPlaceholder');
-  if (box) box.hidden = true;
-  if (ph) ph.hidden = false;
-}
-
-function showOppPdf(dataUrl, fileName) {
-  uploadedOppPdf = dataUrl;
-  uploadedOppPdfName = fileName || 'document.pdf';
-  const nameEl = $('#ofPdfName');
-  if (nameEl) nameEl.textContent = uploadedOppPdfName;
-  const box = $('#ofPdfPreviewBox');
-  const ph = $('#ofPdfPlaceholder');
-  if (box) box.hidden = false;
-  if (ph) ph.hidden = true;
-}
-
-function wirePdfUploader(dropzoneEl, inputEl, errorEl) {
-  if (!dropzoneEl || !inputEl) return;
-  function handleFile(file) {
-    if (file.type !== 'application/pdf') {
-      if (errorEl) { errorEl.textContent = 'Please pick a PDF file.'; errorEl.hidden = false; }
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      if (errorEl) { errorEl.textContent = 'PDF too large (max 5 MB).'; errorEl.hidden = false; }
-      return;
-    }
-    if (errorEl) errorEl.hidden = true;
-    const reader = new FileReader();
-    reader.onload = function () {
-      showOppPdf(reader.result, file.name);
-      toast('PDF attached: ' + file.name);
-    };
-    reader.readAsDataURL(file);
+  function clearOppVideo() {
+    uploadedOppVideo = '';
+    const input = $('#ofVideo');
+    if (input) input.value = '';
+    const preview = $('#ofVideoPreview');
+    const previewBox = $('#ofVideoPreviewBox');
+    const placeholder = $('#ofVideoPlaceholder');
+    if (preview) preview.src = '';
+    if (previewBox) previewBox.hidden = true;
+    if (placeholder) placeholder.hidden = false;
   }
-  dropzoneEl.addEventListener('click', function (e) { if (!e.target.closest('button')) inputEl.click(); });
-  dropzoneEl.addEventListener('dragover', function (e) { e.preventDefault(); dropzoneEl.classList.add('dragover'); });
-  dropzoneEl.addEventListener('dragleave', function () { dropzoneEl.classList.remove('dragover'); });
-  dropzoneEl.addEventListener('drop', function (e) {
-    e.preventDefault(); dropzoneEl.classList.remove('dragover');
-    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) handleFile(f);
-  });
-  inputEl.addEventListener('change', function () { const f = inputEl.files && inputEl.files[0]; if (f) handleFile(f); });
-}
-function clearOppMedia() {
-  clearOppPhoto();
-  clearOppVideo();
-    clearOppPdf();  
-  currentMediaType = 'image';
-  $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
-  const imgBtn = $('#ofMediaImageBtn');
-  if (imgBtn) imgBtn.classList.add('active');
-  $('#ofImageUploadArea').hidden = false;
-  $('#ofVideoUploadArea').hidden = true;
-}
 
-function wireVideoUploader(dropzoneEl, inputEl, errorEl, onShow, toastMsg) {
-  if (!dropzoneEl || !inputEl) return;
-  function handleFile(file) {
-    if (!file.type.startsWith('video/')) {
-      if (errorEl) { errorEl.textContent = 'Please pick a video file (MP4/WEBM).'; errorEl.hidden = false; }
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      if (errorEl) { errorEl.textContent = 'Video too large (max 5 MB).'; errorEl.hidden = false; }
-      return;
-    }
-    if (errorEl) errorEl.hidden = true;
-    const reader = new FileReader();
-    reader.onload = function () { onShow(reader.result); toast(toastMsg); };
-    reader.readAsDataURL(file);
+  function showOppVideo(dataUrl) {
+    uploadedOppVideo = dataUrl;
+    currentMediaType = 'video';
+    const preview = $('#ofVideoPreview');
+    const previewBox = $('#ofVideoPreviewBox');
+    const placeholder = $('#ofVideoPlaceholder');
+    if (preview) preview.src = dataUrl;
+    if (previewBox) previewBox.hidden = false;
+    if (placeholder) placeholder.hidden = true;
+    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+    const videoBtn = $('#ofMediaVideoBtn');
+    if (videoBtn) videoBtn.classList.add('active');
+    $('#ofImageUploadArea').hidden = true;
+    $('#ofVideoUploadArea').hidden = false;
   }
-  dropzoneEl.addEventListener('click', function (e) { if (!e.target.closest('button')) inputEl.click(); });
-  dropzoneEl.addEventListener('dragover', function (e) { e.preventDefault(); dropzoneEl.classList.add('dragover'); });
-  dropzoneEl.addEventListener('dragleave', function () { dropzoneEl.classList.remove('dragover'); });
-  dropzoneEl.addEventListener('drop', function (e) { e.preventDefault(); dropzoneEl.classList.remove('dragover'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(f); });
-  inputEl.addEventListener('change', function () { const f = inputEl.files && inputEl.files[0]; if (f) handleFile(f); });
-}
+
+  function clearOppPdf() {
+    uploadedOppPdf = '';
+    uploadedOppPdfName = '';
+    const input = $('#ofPdf');
+    if (input) input.value = '';
+    const box = $('#ofPdfPreviewBox');
+    const ph = $('#ofPdfPlaceholder');
+    if (box) box.hidden = true;
+    if (ph) ph.hidden = false;
+  }
+
+  function showOppPdf(dataUrl, fileName) {
+    uploadedOppPdf = dataUrl;
+    uploadedOppPdfName = fileName || 'document.pdf';
+    const nameEl = $('#ofPdfName');
+    if (nameEl) nameEl.textContent = uploadedOppPdfName;
+    const box = $('#ofPdfPreviewBox');
+    const ph = $('#ofPdfPlaceholder');
+    if (box) box.hidden = false;
+    if (ph) ph.hidden = true;
+  }
+
+  function wirePdfUploader(dropzoneEl, inputEl, errorEl) {
+    if (!dropzoneEl || !inputEl) return;
+
+    function handleFile(file) {
+      if (file.type !== 'application/pdf') {
+        if (errorEl) {
+          errorEl.textContent = 'Please pick a PDF file.';
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (errorEl) {
+          errorEl.textContent = 'PDF too large (max 5 MB).';
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      if (errorEl) errorEl.hidden = true;
+      const reader = new FileReader();
+      reader.onload = function () {
+        showOppPdf(reader.result, file.name);
+        toast('PDF attached: ' + file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+    dropzoneEl.addEventListener('click', function (e) {
+      if (!e.target.closest('button')) inputEl.click();
+    });
+    dropzoneEl.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      dropzoneEl.classList.add('dragover');
+    });
+    dropzoneEl.addEventListener('dragleave', function () {
+      dropzoneEl.classList.remove('dragover');
+    });
+    dropzoneEl.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dropzoneEl.classList.remove('dragover');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    inputEl.addEventListener('change', function () {
+      const f = inputEl.files && inputEl.files[0];
+      if (f) handleFile(f);
+    });
+  }
+
+  function clearOppMedia() {
+    clearOppPhoto();
+    clearOppVideo();
+    clearOppPdf();
+    currentMediaType = 'image';
+    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+    const imgBtn = $('#ofMediaImageBtn');
+    if (imgBtn) imgBtn.classList.add('active');
+    $('#ofImageUploadArea').hidden = false;
+    $('#ofVideoUploadArea').hidden = true;
+  }
+
+  function wireVideoUploader(dropzoneEl, inputEl, errorEl, onShow, toastMsg) {
+    if (!dropzoneEl || !inputEl) return;
+
+    function handleFile(file) {
+      if (!file.type.startsWith('video/')) {
+        if (errorEl) {
+          errorEl.textContent = 'Please pick a video file (MP4/WEBM).';
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (errorEl) {
+          errorEl.textContent = 'Video too large (max 5 MB).';
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      if (errorEl) errorEl.hidden = true;
+      const reader = new FileReader();
+      reader.onload = function () {
+        onShow(reader.result);
+        toast(toastMsg);
+      };
+      reader.readAsDataURL(file);
+    }
+    dropzoneEl.addEventListener('click', function (e) {
+      if (!e.target.closest('button')) inputEl.click();
+    });
+    dropzoneEl.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      dropzoneEl.classList.add('dragover');
+    });
+    dropzoneEl.addEventListener('dragleave', function () {
+      dropzoneEl.classList.remove('dragover');
+    });
+    dropzoneEl.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dropzoneEl.classList.remove('dragover');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    inputEl.addEventListener('change', function () {
+      const f = inputEl.files && inputEl.files[0];
+      if (f) handleFile(f);
+    });
+  }
 
   function clearListingPhoto() {
     uploadedListingImage = '';
@@ -3046,52 +3250,52 @@ function wireVideoUploader(dropzoneEl, inputEl, errorEl, onShow, toastMsg) {
   wireVideoUploader($('#ofVideoDropzone'), $('#ofVideo'), $('#opportunityError'), showOppVideo, 'Opportunity video attached');
   wirePdfUploader($('#ofPdfDropzone'), $('#ofPdf'), $('#opportunityError'));
   // Media toggle: Image vs Video
-const mediaImageBtn = $('#ofMediaImageBtn');
-const mediaVideoBtn = $('#ofMediaVideoBtn');
-if (mediaImageBtn) {
-  mediaImageBtn.addEventListener('click', function () {
-    currentMediaType = 'image';
-    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
-    mediaImageBtn.classList.add('active');
-    $('#ofImageUploadArea').hidden = false;
-    $('#ofVideoUploadArea').hidden = true;
-  });
-}
-if (mediaVideoBtn) {
-  mediaVideoBtn.addEventListener('click', function () {
-    currentMediaType = 'video';
-    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
-    mediaVideoBtn.classList.add('active');
-    $('#ofImageUploadArea').hidden = true;
-    $('#ofVideoUploadArea').hidden = false;
-  });
-}
-// ===== LIVE LISTING PREVIEW =====
-// ===== LIVE LISTING PREVIEW =====
-function updateListingPreview() {
-  const form = $('#listingForm');
-  if (!form) return;
-  const g = (n) => (form.elements[n] ? form.elements[n].value : '');
-  $('#pvName').textContent  = g('name') || 'Your product name';
-  $('#pvCat').textContent   = g('category') || 'Category';
-  $('#pvType').textContent  = g('sellerType') || 'Distributor';
-  $('#pvCity').textContent  = g('city') || '—';
-  $('#pvUnit').textContent  = '/ ' + (g('unit') || 'unit');
-  const pr = Number(g('price') || 0);
-  $('#pvPrice').textContent = pr ? '₹' + pr.toLocaleString('en-IN') : '₹0';
-  $('#pvMoq').textContent   = 'Min. order: ' + (g('moq') || '—') + ' ' + (g('unit') || 'Units');
-  const img = uploadedListingImage || SU.categoryFallbackImage(g('category'));
-  $('#pvImg').src = img;
-  $('#pvSeller').textContent = state.business.name || 'Your Business';
-  // completeness meter
-  const req = ['name','category','price','qty','city'];
-  const done = req.filter(n => (g(n) || '').trim() !== '').length;
-  const pct = Math.round((done / req.length) * 100);
-  $('#pvPct').textContent = pct + '%';
-  $('#pvBar').style.width = pct + '%';
-}
-$('#listingForm').addEventListener('input', updateListingPreview);
-$('#listingForm').addEventListener('change', updateListingPreview);
+  const mediaImageBtn = $('#ofMediaImageBtn');
+  const mediaVideoBtn = $('#ofMediaVideoBtn');
+  if (mediaImageBtn) {
+    mediaImageBtn.addEventListener('click', function () {
+      currentMediaType = 'image';
+      $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+      mediaImageBtn.classList.add('active');
+      $('#ofImageUploadArea').hidden = false;
+      $('#ofVideoUploadArea').hidden = true;
+    });
+  }
+  if (mediaVideoBtn) {
+    mediaVideoBtn.addEventListener('click', function () {
+      currentMediaType = 'video';
+      $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+      mediaVideoBtn.classList.add('active');
+      $('#ofImageUploadArea').hidden = true;
+      $('#ofVideoUploadArea').hidden = false;
+    });
+  }
+  // ===== LIVE LISTING PREVIEW =====
+  // ===== LIVE LISTING PREVIEW =====
+  function updateListingPreview() {
+    const form = $('#listingForm');
+    if (!form) return;
+    const g = (n) => (form.elements[n] ? form.elements[n].value : '');
+    $('#pvName').textContent = g('name') || 'Your product name';
+    $('#pvCat').textContent = g('category') || 'Category';
+    $('#pvType').textContent = g('sellerType') || 'Distributor';
+    $('#pvCity').textContent = g('city') || '—';
+    $('#pvUnit').textContent = '/ ' + (g('unit') || 'unit');
+    const pr = Number(g('price') || 0);
+    $('#pvPrice').textContent = pr ? '₹' + pr.toLocaleString('en-IN') : '₹0';
+    $('#pvMoq').textContent = 'Min. order: ' + (g('moq') || '—') + ' ' + (g('unit') || 'Units');
+    const img = uploadedListingImage || SU.categoryFallbackImage(g('category'));
+    $('#pvImg').src = img;
+    $('#pvSeller').textContent = state.business.name || 'Your Business';
+    // completeness meter
+    const req = ['name', 'category', 'price', 'qty', 'city'];
+    const done = req.filter(n => (g(n) || '').trim() !== '').length;
+    const pct = Math.round((done / req.length) * 100);
+    $('#pvPct').textContent = pct + '%';
+    $('#pvBar').style.width = pct + '%';
+  }
+  $('#listingForm').addEventListener('input', updateListingPreview);
+  $('#listingForm').addEventListener('change', updateListingPreview);
   /* ================= LISTING FORM (SELL STOCK) ================= */
   $('#listingForm').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -3123,11 +3327,13 @@ $('#listingForm').addEventListener('change', updateListingPreview);
       return;
     }
     errEl.hidden = true;
-const btn = $('#listingSubmitBtn');   // 👈 FIXED: use the ID, not querySelector
-const oldText = btn ? btn.textContent : 'Publish Product';
-if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; 
+    const btn = $('#listingSubmitBtn'); // 👈 FIXED: use the ID, not querySelector
+    const oldText = btn ? btn.textContent : 'Publish Product';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Publishing...';
 
-}
+    }
     try {
       if (editId) {
         const updated = await API.updateProduct(editId, data);
@@ -3199,12 +3405,12 @@ if (btn) { btn.disabled = true; btn.textContent = 'Publishing...';
     } catch (err) {
       errEl.textContent = err.message;
       errEl.hidden = false;
-    }  finally {
-  if (btn) {
-    btn.disabled = false;
-    btn.textContent = oldText;
-  }
-}
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
   });
 
   /* ================= MAKE A DEAL FORM (with qty validation) ================= */
@@ -3325,13 +3531,22 @@ if (btn) { btn.disabled = true; btn.textContent = 'Publishing...';
       });
     });
   }
-  const ib = $('#ofMediaImageBtn'), vb = $('#ofMediaVideoBtn');
-if (ib) ib.addEventListener('click', () => { currentMediaType='image';
-  $$('.opp-media-btn').forEach(b=>b.classList.remove('active')); ib.classList.add('active');
-  $('#ofImageUploadArea').hidden=false; $('#ofVideoUploadArea').hidden=true; });
-if (vb) vb.addEventListener('click', () => { currentMediaType='video';
-  $$('.opp-media-btn').forEach(b=>b.classList.remove('active')); vb.classList.add('active');
-  $('#ofImageUploadArea').hidden=true; $('#ofVideoUploadArea').hidden=false; });
+  const ib = $('#ofMediaImageBtn'),
+    vb = $('#ofMediaVideoBtn');
+  if (ib) ib.addEventListener('click', () => {
+    currentMediaType = 'image';
+    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+    ib.classList.add('active');
+    $('#ofImageUploadArea').hidden = false;
+    $('#ofVideoUploadArea').hidden = true;
+  });
+  if (vb) vb.addEventListener('click', () => {
+    currentMediaType = 'video';
+    $$('.opp-media-btn').forEach(b => b.classList.remove('active'));
+    vb.classList.add('active');
+    $('#ofImageUploadArea').hidden = true;
+    $('#ofVideoUploadArea').hidden = false;
+  });
   // Character counter for description
   const oppDesc = document.querySelector('[name="description"]');
   if (oppDesc) {
@@ -3343,94 +3558,96 @@ if (vb) vb.addEventListener('click', () => { currentMediaType='video';
 
   // Opportunity form submit
   // Opportunity form submit (WIRED TO BACKEND)
-// Opportunity form submit (WIRED TO BACKEND)
-const oppForm = $('#opportunityForm');
-if (oppForm) oppForm.addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const editId = String(f.get('editId') || '').trim();
-  const data = {
-    kind: f.get('kind'),
-    title: f.get('title'),
-    category: f.get('category'),
-    city: f.get('city'),
-    area: f.get('area'),
-    investMin: Number(f.get('investMin') || 0),
-    investMax: Number(f.get('investMax') || 0),
-    space: Number(f.get('space') || 0),
-    terms: f.get('terms'),
-    description: f.get('description')
-  };
+  // Opportunity form submit (WIRED TO BACKEND)
+  const oppForm = $('#opportunityForm');
+  if (oppForm) oppForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const editId = String(f.get('editId') || '').trim();
+    const data = {
+      kind: f.get('kind'),
+      title: f.get('title'),
+      category: f.get('category'),
+      city: f.get('city'),
+      area: f.get('area'),
+      investMin: Number(f.get('investMin') || 0),
+      investMax: Number(f.get('investMax') || 0),
+      space: Number(f.get('space') || 0),
+      terms: f.get('terms'),
+      description: f.get('description')
+    };
 
-  const errs = SU.validateOpportunity(data);
-  const errEl = $('#opportunityError');
-  if (errs.length) {
-    errEl.textContent = errs.join(' ');
-    errEl.hidden = false;
-    return;
-  }
-  errEl.hidden = true;
-
-  const oppImage = uploadedOppImage || (data.kind === 'franchise' ? SU.categoryFallbackImage(data.category) : (data.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg'));
-  data.image = oppImage;
-  data.video = uploadedOppVideo || '';        // 👈 NEW
-data.mediaType = currentMediaType; 
-data.pdf = uploadedOppPdf || '';            // 👈 NEW
-data.pdfName = uploadedOppPdfName || '';  
-
-  try {
-    if (editId) {
-      // UPDATE EXISTING via backend
-      const updated = await API.updateOpportunity(editId, data);
-      const o = state.opportunities.find(x => x.id === editId);
-      if (o) Object.assign(o, updated, { id: updated._id || editId });
-      toast('Opportunity updated successfully!');
-    } else {
-      // CREATE NEW via backend
-      const created = await API.createOpportunity(data);
-      state.opportunities.unshift({
-        id: created._id,
-        kind: created.kind,
-        title: created.title,
-        company: created.ownerName || state.business.name,
-        category: created.category,
-        city: created.city,
-        area: created.area || '',
-        investMin: created.investMin,
-        investMax: created.investMax,
-        space: created.space || 0,
-        image: created.image,
-        video: created.video || '',
-         mediaType: created.mediaType || '',
-           pdf: created.pdf || '',
-         pdfName: created.pdfName || '',
-        terms: created.terms,
-        description: created.description || '',
-        status: created.status || 'Open',
-        applicants: created.applicants || 0,
-          date: 'Just now',  
-        fromServer: true
-      });
-      toast('Opportunity published to database!');
+    const errs = SU.validateOpportunity(data);
+    const errEl = $('#opportunityError');
+    if (errs.length) {
+      errEl.textContent = errs.join(' ');
+      errEl.hidden = false;
+      return;
     }
+    errEl.hidden = true;
 
-    //addCityOption($('#oppCity'), data.city);
-   // populateOppCities();
-    renderOppCatRail();
-    populateOppCities(); 
-    renderOpportunities();
-    renderMyOpportunities();
-    e.target.reset();
-    $('#ofEditId').value = '';
-    clearOppPhoto();
-    $('#ofSpaceGroup').hidden = true;
-    closeDialogs();
-  } catch (err) {
-    errEl.textContent = err.message || 'Failed to save opportunity.';
-    errEl.hidden = false;
-  }
-});
-     /* o.image = uploadedOppImage || (data.kind === 'franchise' ? SU.categoryFallbackImage(data.category) : (data.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg'));
+    const oppImage = uploadedOppImage || (data.kind === 'franchise' ? SU.categoryFallbackImage(data.category) : (data.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg'));
+    data.image = oppImage;
+    data.video = uploadedOppVideo || ''; // 👈 NEW
+    data.mediaType = currentMediaType;
+    data.pdf = uploadedOppPdf || ''; // 👈 NEW
+    data.pdfName = uploadedOppPdfName || '';
+
+    try {
+      if (editId) {
+        // UPDATE EXISTING via backend
+        const updated = await API.updateOpportunity(editId, data);
+        const o = state.opportunities.find(x => x.id === editId);
+        if (o) Object.assign(o, updated, {
+          id: updated._id || editId
+        });
+        toast('Opportunity updated successfully!');
+      } else {
+        // CREATE NEW via backend
+        const created = await API.createOpportunity(data);
+        state.opportunities.unshift({
+          id: created._id,
+          kind: created.kind,
+          title: created.title,
+          company: created.ownerName || state.business.name,
+          category: created.category,
+          city: created.city,
+          area: created.area || '',
+          investMin: created.investMin,
+          investMax: created.investMax,
+          space: created.space || 0,
+          image: created.image,
+          video: created.video || '',
+          mediaType: created.mediaType || '',
+          pdf: created.pdf || '',
+          pdfName: created.pdfName || '',
+          terms: created.terms,
+          description: created.description || '',
+          status: created.status || 'Open',
+          applicants: created.applicants || 0,
+          date: 'Just now',
+          fromServer: true
+        });
+        toast('Opportunity published to database!');
+      }
+
+      //addCityOption($('#oppCity'), data.city);
+      // populateOppCities();
+      renderOppCatRail();
+      populateOppCities();
+      renderOpportunities();
+      renderMyOpportunities();
+      e.target.reset();
+      $('#ofEditId').value = '';
+      clearOppPhoto();
+      $('#ofSpaceGroup').hidden = true;
+      closeDialogs();
+    } catch (err) {
+      errEl.textContent = err.message || 'Failed to save opportunity.';
+      errEl.hidden = false;
+    }
+  });
+  /* o.image = uploadedOppImage || (data.kind === 'franchise' ? SU.categoryFallbackImage(data.category) : (data.kind === 'distributor' ? 'assets/cat-delivery.jpg' : 'assets/cat-all.jpg'));
       addCityOption($('#oppCity'), data.city);
       renderOpportunities();
       renderMyOpportunities();
@@ -3469,162 +3686,178 @@ data.pdfName = uploadedOppPdfName || '';
     closeDialogs();
     sendUserEmailNotification('Opportunity Published: ' + data.title, 'Your opportunity "' + data.title + '" in ' + data.city + ' is now live.');
   });*/
-$('#applyForm').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const data = {
-    name: f.get('name'),
-    business: f.get('business'),
-    role: f.get('role'),
-    city: f.get('city'),
-    phone: f.get('phone'),
-    email: f.get('email'),
-    message: f.get('message')
-  };
-  const errs = SU.validateApply(data);
-  const errEl = $('#applyError');
-  if (errs.length) { errEl.textContent = errs.join(' '); errEl.hidden = false; return; }
-  errEl.hidden = true;
-
-  const o = state.opportunities.find(x => x.id === f.get('oppId'));
-  if (!o) { errEl.textContent = 'Opportunity not found.'; errEl.hidden = false; return; }
-
-  let savedId = 'APP-' + String(state.applications.length + 1).padStart(2, '0');
-  try {
-    const created = await API.submitApplication({
-      opportunity: o.id,
-      applicantName: data.name,
-      businessName: data.business,  // 👈 Must send this
-      role: data.role,
-      city: data.city,
-      phone: data.phone,  // 👈 Must send this
-      email: data.email,  // 👈 Must send this
-      message: data.message,  // 👈 Must send this
-      applicantId: state.business._id || undefined
-    });
-    savedId = created._id;
-    console.log('✅ Application saved to DB:', created);
-  } catch (err) {
-    console.warn('Backend save failed, saving locally:', err.message);
-  }
-
-  // Add to MY applications list
-  state.applications.unshift({
-    id: savedId,
-    opportunity: o.title,
-    company: o.company,
-    city: data.city,
-    sent: 'Just now',
-    date: 'Just now',
-    status: 'Sent',
-    applicant: state.business.name,
-    applicantId: state.business._id || ''
-  });
-
-  // If this is MY post, add to applicants list immediately
-  if (SU.isOpportunityOwner(o, state.business.name)) {
-    state.applicants.unshift({
-      id: savedId,
-      applicant: data.name,
-      business: data.business,  // 👈 Must include this
-      for: o.title,
-      phone: data.phone,  // 👈 Must include this
-      email: data.email,  // 👈 Must include this
-      message: data.message,  // 👈 Must include this
-      status: 'New',
-      date: 'Just now'
-    });
-    o.applicants = (o.applicants || 0) + 1;
-  }
-
-  saveSession();
-  renderMyOpportunities();
-  renderOpportunities();
-  e.target.reset();
-  closeDialogs();
-  sendUserEmailNotification('Franchise Application Sent', 'Your interest for "' + o.title + '" was sent to ' + o.company + '.');
-});
-$('#authForm').addEventListener('submit', async function (e) {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  
-  // ✅ FIX 1: Removed space from 'mod e' -> 'mode'
-  const mode = String(f.get('mode') || 'login').trim(); 
-  
-  const data = {
-    fullName: String(f.get('fullName') || '').trim(),
-    businessName: String(f.get('businessName') || '').trim(),
-    city: String(f.get('city') || '').trim(),
-    bizType: String(f.get('bizType') || 'Retailer / Buyer'),
-    contact: String(f.get('contact') || '').trim(),
-    password: String(f.get('password') || '')
-  };
-
-  // ✅ FIX 2: Safety check - ensure validateAuth returns an array
-  let errs = [];
-  try {
-    if (typeof SU.validateAuth === 'function') {
-      const result = SU.validateAuth(data, mode);
-      errs = Array.isArray(result) ? result : [];
-    } else {
-      console.warn('SU.validateAuth not found');
-      errs = ['Validation system not loaded. Please refresh.'];
+  $('#applyForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const data = {
+      name: f.get('name'),
+      business: f.get('business'),
+      role: f.get('role'),
+      city: f.get('city'),
+      phone: f.get('phone'),
+      email: f.get('email'),
+      message: f.get('message')
+    };
+    const errs = SU.validateApply(data);
+    const errEl = $('#applyError');
+    if (errs.length) {
+      errEl.textContent = errs.join(' ');
+      errEl.hidden = false;
+      return;
     }
-  } catch (validationErr) {
-    console.error('Validation error:', validationErr);
-    errs = ['An error occurred during validation.'];
-  }
+    errEl.hidden = true;
 
-  const errEl = $('#authError');
-  if (errs && errs.length > 0) {
-    errEl.textContent = errs.join(' ');
-    errEl.hidden = false;
-    return;
-  }
-  
-  errEl.hidden = true;
-  const btn = $('#authSubmitBtn');
-  const oldText = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'Please wait...';
-  
-  try {
-    if (mode === 'signup') {
-      const res = await API.signup({
-        owner: data.fullName,
-        name: data.businessName,
+    const o = state.opportunities.find(x => x.id === f.get('oppId'));
+    if (!o) {
+      errEl.textContent = 'Opportunity not found.';
+      errEl.hidden = false;
+      return;
+    }
+
+    let savedId = 'APP-' + String(state.applications.length + 1).padStart(2, '0');
+    try {
+      const created = await API.submitApplication({
+        opportunity: o.id,
+        applicantName: data.name,
+        businessName: data.business, // 👈 Must send this
+        role: data.role,
         city: data.city,
-        type: data.bizType,
-        email: data.contact,
-        password: data.password
+        phone: data.phone, // 👈 Must send this
+        email: data.email, // 👈 Must send this
+        message: data.message, // 👈 Must send this
+        applicantId: state.business._id || undefined
       });
-      state.pendingAuth = { email: data.contact };
-      $('#authFormStep').hidden = true;
-      $('#authVerifyStep').hidden = false;
-      $('#authTitle').textContent = 'Verify Your Email';
-      $('#verifyTargetEmail').textContent = data.contact;
-      $('#demoCodeValue').textContent = res.demoCode;
-      $('#verifyCodeInput').value = '';
-      $('#verifyError').hidden = true;
-      startResendCooldown($('#resendCodeBtn'), $('#resendStatusText'));
-    } else {
-      const res = await API.login({
-        email: data.contact,
-        password: data.password
+      savedId = created._id;
+      console.log('✅ Application saved to DB:', created);
+    } catch (err) {
+      console.warn('Backend save failed, saving locally:', err.message);
+    }
+
+    // Add to MY applications list
+    state.applications.unshift({
+      id: savedId,
+      opportunity: o.title,
+      company: o.company,
+      city: data.city,
+      sent: 'Just now',
+      date: 'Just now',
+      status: 'Sent',
+      applicant: state.business.name,
+      applicantId: state.business._id || ''
+    });
+
+    // If this is MY post, add to applicants list immediately
+    if (SU.isOpportunityOwner(o, state.business.name)) {
+      state.applicants.unshift({
+        id: savedId,
+        applicant: data.name,
+        business: data.business, // 👈 Must include this
+        for: o.title,
+        phone: data.phone, // 👈 Must include this
+        email: data.email, // 👈 Must include this
+        message: data.message, // 👈 Must include this
+        status: 'New',
+        date: 'Just now'
       });
-      API.setToken(res.token);
-      loginAsUser(res.user, res.message || ('Welcome back, ' + (res.user.owner || res.user.name) + '!'));
+      o.applicants = (o.applicants || 0) + 1;
     }
-  } catch (err) {
-    errEl.textContent = err.message;
-    errEl.hidden = false;
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = oldText;
+
+    saveSession();
+    renderMyOpportunities();
+    renderOpportunities();
+    e.target.reset();
+    closeDialogs();
+    sendUserEmailNotification('Franchise Application Sent', 'Your interest for "' + o.title + '" was sent to ' + o.company + '.');
+  });
+  $('#authForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const f = new FormData(e.target);
+
+    // ✅ FIX 1: Removed space from 'mod e' -> 'mode'
+    const mode = String(f.get('mode') || 'login').trim();
+
+    const data = {
+      fullName: String(f.get('fullName') || '').trim(),
+      businessName: String(f.get('businessName') || '').trim(),
+      city: String(f.get('city') || '').trim(),
+      bizType: String(f.get('bizType') || 'Retailer / Buyer'),
+      contact: String(f.get('contact') || '').trim(),
+      password: String(f.get('password') || '')
+    };
+
+    // ✅ FIX 2: Safety check - ensure validateAuth returns an array
+    let errs = [];
+    try {
+      if (typeof SU.validateAuth === 'function') {
+        const result = SU.validateAuth(data, mode);
+        errs = Array.isArray(result) ? result : [];
+      } else {
+        console.warn('SU.validateAuth not found');
+        errs = ['Validation system not loaded. Please refresh.'];
+      }
+    } catch (validationErr) {
+      console.error('Validation error:', validationErr);
+      errs = ['An error occurred during validation.'];
     }
-  }
-});
+
+    const errEl = $('#authError');
+    if (errs && errs.length > 0) {
+      errEl.textContent = errs.join(' ');
+      errEl.hidden = false;
+      return;
+    }
+
+    errEl.hidden = true;
+    const btn = $('#authSubmitBtn');
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Please wait...';
+
+    try {
+      if (mode === 'signup') {
+        const res = await API.signup({
+          owner: data.fullName,
+          name: data.businessName,
+          city: data.city,
+          type: data.bizType,
+          email: data.contact,
+          password: data.password
+        });
+        state.pendingAuth = {
+          email: data.contact
+        };
+        $('#authFormStep').hidden = true;
+        $('#authVerifyStep').hidden = false;
+        $('#authTitle').textContent = 'Verify Your Email';
+        $('#verifyTargetEmail').textContent = data.contact;
+        $('#demoCodeValue').textContent = res.demoCode;
+        $('#verifyCodeInput').value = '';
+        $('#verifyError').hidden = true;
+        startResendCooldown($('#resendCodeBtn'), $('#resendStatusText'));
+      } else {
+        const res = await API.login({
+          email: data.contact,
+          password: data.password
+        });
+
+        // === STEP 3: Save JWT & User to localStorage ===
+        saveSession(res.token, res.user);
+        syncHeader();
+        // ================================================
+
+        API.setToken(res.token);
+        loginAsUser(res.user, res.message || ('Welcome back, ' + (res.user.owner || res.user.name) + '!'));
+      }
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+  });
   $('#authVerifyForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     const errEl = $('#verifyError');
@@ -3634,14 +3867,20 @@ $('#authForm').addEventListener('submit', async function (e) {
       errEl.hidden = false;
       return;
     }
-    try {
-      const res = await API.verify({
-        email: state.pendingAuth.email,
-        code: entered
-      });
-      API.setToken(res.token);
-      state.pendingAuth = null;
-      loginAsUser(res.user, res.message || 'Email verified! Welcome.');
+              try {
+            const res = await API.verify({
+              email: state.pendingAuth.email,
+              code: entered
+            });
+            
+            // === STEP 3: Save JWT & User to localStorage ===
+            saveSession(res.token, res.user);
+            syncHeader();
+            // ================================================
+
+            API.setToken(res.token);
+            state.pendingAuth = null;
+            loginAsUser(res.user, res.message || 'Email verified! Welcome.');
     } catch (err) {
       errEl.textContent = err.message;
       errEl.hidden = false;
@@ -3711,104 +3950,119 @@ $('#authForm').addEventListener('submit', async function (e) {
     }
   }
 
- /* ---------- MARKETPLACE CITY PROGRAM (products only) ---------- */
-function populateMarketplaceCities() {
-  const cities = new Set();
-  state.products.forEach(p => { if (p.city && p.city !== 'All India') cities.add(p.city); });
-  const sorted = Array.from(cities).sort();
-  const sel = $('#locationFilter');
-  if (!sel) return;
-  const keep = sel.value;
-  sel.innerHTML = '<option value="">All India</option>';
-  sorted.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
-  if (keep && sorted.indexOf(keep) !== -1) sel.value = keep;
-}
+  /* ---------- MARKETPLACE CITY PROGRAM (products only) ---------- */
+  function populateMarketplaceCities() {
+    const cities = new Set();
+    state.products.forEach(p => {
+      if (p.city && p.city !== 'All India') cities.add(p.city);
+    });
+    const sorted = Array.from(cities).sort();
+    const sel = $('#locationFilter');
+    if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">All India</option>';
+    sorted.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c;
+      o.textContent = c;
+      sel.appendChild(o);
+    });
+    if (keep && sorted.indexOf(keep) !== -1) sel.value = keep;
+  }
 
-/* ---------- FRANCHISE CITY PROGRAM (opportunities only) ---------- */
-function populateOppCities() {
-  const sel = $('#oppCity');
-  if (!sel) return;
-  const cities = new Set();
-  state.opportunities.forEach(o => { if (o.city && o.city !== 'All India') cities.add(o.city); });
-  const sorted = Array.from(cities).sort();
-  const keep = sel.value;
-  sel.innerHTML = '<option value="">All Cities</option>';
-  sorted.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
-  if (keep && sorted.indexOf(keep) !== -1) sel.value = keep;
-}
+  /* ---------- FRANCHISE CITY PROGRAM (opportunities only) ---------- */
+  function populateOppCities() {
+    const sel = $('#oppCity');
+    if (!sel) return;
+    const cities = new Set();
+    state.opportunities.forEach(o => {
+      if (o.city && o.city !== 'All India') cities.add(o.city);
+    });
+    const sorted = Array.from(cities).sort();
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">All Cities</option>';
+    sorted.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c;
+      o.textContent = c;
+      sel.appendChild(o);
+    });
+    if (keep && sorted.indexOf(keep) !== -1) sel.value = keep;
+  }
 
- function renderMyOpportunities() {
-  // 1. My posts
-  $('#myPostRows').innerHTML = state.opportunities.filter(o => SU.isOpportunityOwner(o, state.business.name)).map(function (o) {
-    return '<tr><td><b>' + SU.escapeHtml(o.title) + '</b></td><td>' + o.kind + '</td><td>' + SU.escapeHtml(o.city) + '</td><td>' + (o.applicants || 0) + '</td><td class="muted">' + SU.escapeHtml(o.date || '—') + '</td><td><span class="status ' + (o.status === 'Closed' ? 'closed' : '') + '">' + o.status + '</span></td><td><div class="table-actions"><button class="btn secondary small" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit</button><button class="btn secondary small" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button></div></td></tr>';
-  }).join('') || '<tr><td colspan="7" class="muted">You have not posted any opportunities yet.</td></tr>';
+  function renderMyOpportunities() {
+    // 1. My posts
+    $('#myPostRows').innerHTML = state.opportunities.filter(o => SU.isOpportunityOwner(o, state.business.name)).map(function (o) {
+      return '<tr><td><b>' + SU.escapeHtml(o.title) + '</b></td><td>' + o.kind + '</td><td>' + SU.escapeHtml(o.city) + '</td><td>' + (o.applicants || 0) + '</td><td class="muted">' + SU.escapeHtml(o.date || '—') + '</td><td><span class="status ' + (o.status === 'Closed' ? 'closed' : '') + '">' + o.status + '</span></td><td><div class="table-actions"><button class="btn secondary small" type="button" data-action="edit-opportunity" data-id="' + o.id + '">Edit</button><button class="btn secondary small" type="button" data-action="toggle-post" data-id="' + o.id + '">' + (o.status === 'Closed' ? 'Reopen' : 'Close') + '</button></div></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">You have not posted any opportunities yet.</td></tr>';
 
-  // 2. Applicants for my posts (✅ ALREADY LIVE WITH DATE COLUMN)
-  $('#applicantRows').innerHTML = state.applicants.map(function (a) {
-    const accepted = a.status === 'Accepted';
-    const contact = accepted ? a.phone + ' - ' + (a.email || '-') : SU.maskPhone(a.phone) + ' - ' + SU.maskEmail(a.email);
-    const decision = a.status === 'New'
-      ? '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Shortlisted">Shortlist</button> ' +
-        '<button class="btn small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Accepted">Accept</button> ' +
-        '<button class="btn danger small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Rejected">Reject</button>'
-      : '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="New">Undo</button>';
-    const stClass = a.status === 'New' ? 'pending' : a.status === 'Rejected' ? 'red' : a.status === 'Accepted' ? '' : 'blue';
-    return '<tr><td><b>' + SU.escapeHtml(a.applicant) + '</b></td>' +
-      '<td>' + SU.escapeHtml(a.business) + '</td>' +
-      '<td>' + SU.escapeHtml(a.for) + '</td>' +
-      '<td class="muted">' + contact + '</td>' +
-      '<td class="muted">' + SU.escapeHtml(a.message || '-') + '</td>' +
-      '<td class="muted">' + SU.escapeHtml(a.date || '—') + '</td>' +   // ✅ DATE COLUMN
-      '<td><span class="status ' + stClass + '">' + a.status + '</span></td>' +
-      '<td>' + decision + '</td></tr>';
-  }).join('') || '<tr><td colspan="8" class="muted">No applicants yet.</td></tr>';
-
-  // 3. My applications (✅ ALREADY WITH DATE COLUMN)
-  const myApplications = state.applications.filter(a =>
-    !state.auth.loggedIn ||
-    a.applicantId === state.business._id ||
-    a.applicant === state.business.name
-  );
-  $('#applicationRows').innerHTML = myApplications.map(function (a) {
-    return '<tr><td><b>' + a.id + '</b></td><td>' + SU.escapeHtml(a.opportunity) + '</td><td>' + SU.escapeHtml(a.company) + '</td><td>' + SU.escapeHtml(a.city) + '</td><td class="muted">' + SU.escapeHtml(a.sent || '—') + '</td><td class="muted">' + SU.escapeHtml(a.date || '—') + '</td><td><span class="status blue">' + a.status + '</span></td></tr>';
-  }).join('') || '<tr><td colspan="7" class="muted">You have not applied to any opportunities yet.</td></tr>';
-} /*$('#applicantRows').innerHTML = state.applicants.map(function (a) {
+    // 2. Applicants for my posts (✅ ALREADY LIVE WITH DATE COLUMN)
+    $('#applicantRows').innerHTML = state.applicants.map(function (a) {
       const accepted = a.status === 'Accepted';
       const contact = accepted ? a.phone + ' - ' + (a.email || '-') : SU.maskPhone(a.phone) + ' - ' + SU.maskEmail(a.email);
       const decision = a.status === 'New' ?
-        '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Shortlisted">Shortlist</button> <button class="btn small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Accepted">Accept</button> <button class="btn danger small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Rejected">Reject</button>' :
+        '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Shortlisted">Shortlist</button> ' +
+        '<button class="btn small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Accepted">Accept</button> ' +
+        '<button class="btn danger small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Rejected">Reject</button>' :
         '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="New">Undo</button>';
-      return '<tr><td><b>' + SU.escapeHtml(a.applicant) + '</b></td><td>' + SU.escapeHtml(a.business) + '</td><td>' + SU.escapeHtml(a.for) + '</td><td class="muted">' + contact + '</td><td class="muted">' + SU.escapeHtml(a.message || '-') + '</td><td><span class="status ' + (a.status === 'New' ? 'pending' : a.status === 'Rejected' ? 'red' : a.status === 'Accepted' ? '' : 'blue') + '">' + a.status + '</span></td><td>' + decision + '</td></tr>';
-    }).join('') || '<tr><td colspan="7" class="muted">No applicants yet.</td></tr>';
+      const stClass = a.status === 'New' ? 'pending' : a.status === 'Rejected' ? 'red' : a.status === 'Accepted' ? '' : 'blue';
+      return '<tr><td><b>' + SU.escapeHtml(a.applicant) + '</b></td>' +
+        '<td>' + SU.escapeHtml(a.business) + '</td>' +
+        '<td>' + SU.escapeHtml(a.for) + '</td>' +
+        '<td class="muted">' + contact + '</td>' +
+        '<td class="muted">' + SU.escapeHtml(a.message || '-') + '</td>' +
+        '<td class="muted">' + SU.escapeHtml(a.date || '—') + '</td>' + // ✅ DATE COLUMN
+        '<td><span class="status ' + stClass + '">' + a.status + '</span></td>' +
+        '<td>' + decision + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="muted">No applicants yet.</td></tr>';
 
-    $('#applicationRows').innerHTML = state.applications.map(function (a) {
-      return '<tr><td><b>' + a.id + '</b></td><td>' + SU.escapeHtml(a.opportunity) + '</td><td>' + SU.escapeHtml(a.company) + '</td><td>' + SU.escapeHtml(a.city) + '</td><td>' + a.sent + '</td><td><span class="status blue">' + a.status + '</span></td></tr>';
-    }).join('') || '<tr><td colspan="6" class="muted">You have not applied to any opportunities yet.</td></tr>';
-  }*/
- // Filter to show only applications submitted by the logged-in user
+    // 3. My applications (✅ ALREADY WITH DATE COLUMN)
+    const myApplications = state.applications.filter(a =>
+      !state.auth.loggedIn ||
+      a.applicantId === state.business._id ||
+      a.applicant === state.business.name
+    );
+    $('#applicationRows').innerHTML = myApplications.map(function (a) {
+      return '<tr><td><b>' + a.id + '</b></td><td>' + SU.escapeHtml(a.opportunity) + '</td><td>' + SU.escapeHtml(a.company) + '</td><td>' + SU.escapeHtml(a.city) + '</td><td class="muted">' + SU.escapeHtml(a.sent || '—') + '</td><td class="muted">' + SU.escapeHtml(a.date || '—') + '</td><td><span class="status blue">' + a.status + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">You have not applied to any opportunities yet.</td></tr>';
+  }
+  /*$('#applicantRows').innerHTML = state.applicants.map(function (a) {
+       const accepted = a.status === 'Accepted';
+       const contact = accepted ? a.phone + ' - ' + (a.email || '-') : SU.maskPhone(a.phone) + ' - ' + SU.maskEmail(a.email);
+       const decision = a.status === 'New' ?
+         '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Shortlisted">Shortlist</button> <button class="btn small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Accepted">Accept</button> <button class="btn danger small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="Rejected">Reject</button>' :
+         '<button class="btn secondary small" type="button" data-action="applicant" data-id="' + a.id + '" data-status="New">Undo</button>';
+       return '<tr><td><b>' + SU.escapeHtml(a.applicant) + '</b></td><td>' + SU.escapeHtml(a.business) + '</td><td>' + SU.escapeHtml(a.for) + '</td><td class="muted">' + contact + '</td><td class="muted">' + SU.escapeHtml(a.message || '-') + '</td><td><span class="status ' + (a.status === 'New' ? 'pending' : a.status === 'Rejected' ? 'red' : a.status === 'Accepted' ? '' : 'blue') + '">' + a.status + '</span></td><td>' + decision + '</td></tr>';
+     }).join('') || '<tr><td colspan="7" class="muted">No applicants yet.</td></tr>';
+
+     $('#applicationRows').innerHTML = state.applications.map(function (a) {
+       return '<tr><td><b>' + a.id + '</b></td><td>' + SU.escapeHtml(a.opportunity) + '</td><td>' + SU.escapeHtml(a.company) + '</td><td>' + SU.escapeHtml(a.city) + '</td><td>' + a.sent + '</td><td><span class="status blue">' + a.status + '</span></td></tr>';
+     }).join('') || '<tr><td colspan="6" class="muted">You have not applied to any opportunities yet.</td></tr>';
+   }*/
+  // Filter to show only applications submitted by the logged-in user
 
 
 
   function init() {
-  loadSession();
-  populateMarketplaceCities();   // 👈 marketplace only
-  renderWelcomeShowcase();
-  renderSaved();
-  renderListings();
-  renderDeals();
-  renderOrders();
-  renderOppCatRail();            // 👈 build franchise chips
-  renderOpportunities();
-  renderMyOpportunities();
-  syncAuthUI();
-  loadServerProducts().then(() => {
-    populateMarketplaceCities();
-    loadServerOpportunities();
+    loadSession();
+    populateMarketplaceCities(); // 👈 marketplace only
     renderWelcomeShowcase();
-  });
-  const hash = (location.hash || '#marketplace').slice(1);
-  showPage(state.auth.loggedIn ? (hash || 'marketplace') : 'marketplace');
-}
+    renderSaved();
+    renderListings();
+    renderDeals();
+    renderOrders();
+    renderOppCatRail(); // 👈 build franchise chips
+    renderOpportunities();
+    renderMyOpportunities();
+    syncAuthUI();
+    loadServerProducts().then(() => {
+      populateMarketplaceCities();
+      loadServerOpportunities();
+      renderWelcomeShowcase();
+    });
+    const hash = (location.hash || '#marketplace').slice(1);
+    showPage(state.auth.loggedIn ? (hash || 'marketplace') : 'marketplace');
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
@@ -3936,206 +4190,206 @@ function populateOppCities() {
     }
   }
   async function loadServerOrders() {
-  console.log('🔍 loadServerOrders called, loggedIn:', state.auth.loggedIn);
-  if (!state.auth.loggedIn) {
-    console.warn('⚠️ Not logged in, skipping orders load');
-    return;
-  }
-  try {
-    const serverOrders = await API.getOrders();
-    console.log('📦 /api/orders returned:', serverOrders);
-    
-    if (!Array.isArray(serverOrders)) {
-      console.warn('⚠️ serverOrders is not an array:', serverOrders);
+    console.log('🔍 loadServerOrders called, loggedIn:', state.auth.loggedIn);
+    if (!state.auth.loggedIn) {
+      console.warn('⚠️ Not logged in, skipping orders load');
       return;
     }
-    
-    console.log('📊 Processing', serverOrders.length, 'orders');
-    let added = 0;
-    
-    serverOrders.forEach(o => {
-      console.log('🔎 Checking order:', o._id || o.id);
-      
-      // Skip if already in state
-      if (state.orders.find(x => x.id === o._id || x.id === o.id)) {
-        console.log('⏭️ Skipping duplicate:', o._id || o.id);
+    try {
+      const serverOrders = await API.getOrders();
+      console.log('📦 /api/orders returned:', serverOrders);
+
+      if (!Array.isArray(serverOrders)) {
+        console.warn('⚠️ serverOrders is not an array:', serverOrders);
         return;
       }
-      
-      const isBuyer = String(o.buyer) === String(state.business._id);
-      const counterparty = isBuyer ? o.sellerName : o.buyerName;
-      
-      const newOrder = {
-        id: o._id || o.id,
-        product: o.productName || o.product,
-        business: counterparty || 'Unknown',
-        qty: (o.qty || 0) + ' ' + (o.unit || 'Units'),
-        total: o.total || 0,
-        date: o.orderDate ? new Date(o.orderDate).toLocaleDateString('en-IN') : 'Just now',
-        status: o.status || 'Confirmed'
-      };
-      
-      console.log('✅ Adding order:', newOrder);
-      state.orders.unshift(newOrder);
-      added++;
-    });
-    
-    console.log('🎉 Added', added, 'orders to state. Total orders:', state.orders.length);
-    renderOrders();
-  } catch (err) {
-    console.error('❌ Could not load orders:', err);
-  }
-}
-async function loadMyApplicants() {
-  if (!state.auth.loggedIn) return;
-  try {
-    const apps = await API.getMyApplicants();
-    console.log('📥 Loaded applicants from DB:', apps);
-    if (!Array.isArray(apps)) return;
 
-    state.applicants = apps.map(a => {
-      const opp = state.opportunities.find(o =>
-        String(o.id) === String(a.opportunity) ||
-        String(o._id) === String(a.opportunity)
+      console.log('📊 Processing', serverOrders.length, 'orders');
+      let added = 0;
+
+      serverOrders.forEach(o => {
+        console.log('🔎 Checking order:', o._id || o.id);
+
+        // Skip if already in state
+        if (state.orders.find(x => x.id === o._id || x.id === o.id)) {
+          console.log('⏭️ Skipping duplicate:', o._id || o.id);
+          return;
+        }
+
+        const isBuyer = String(o.buyer) === String(state.business._id);
+        const counterparty = isBuyer ? o.sellerName : o.buyerName;
+
+        const newOrder = {
+          id: o._id || o.id,
+          product: o.productName || o.product,
+          business: counterparty || 'Unknown',
+          qty: (o.qty || 0) + ' ' + (o.unit || 'Units'),
+          total: o.total || 0,
+          date: o.orderDate ? new Date(o.orderDate).toLocaleDateString('en-IN') : 'Just now',
+          status: o.status || 'Confirmed'
+        };
+
+        console.log('✅ Adding order:', newOrder);
+        state.orders.unshift(newOrder);
+        added++;
+      });
+
+      console.log('🎉 Added', added, 'orders to state. Total orders:', state.orders.length);
+      renderOrders();
+    } catch (err) {
+      console.error('❌ Could not load orders:', err);
+    }
+  }
+  async function loadMyApplicants() {
+    if (!state.auth.loggedIn) return;
+    try {
+      const apps = await API.getMyApplicants();
+      console.log('📥 Loaded applicants from DB:', apps);
+      if (!Array.isArray(apps)) return;
+
+      state.applicants = apps.map(a => {
+        const opp = state.opportunities.find(o =>
+          String(o.id) === String(a.opportunity) ||
+          String(o._id) === String(a.opportunity)
+        );
+        return {
+          id: a._id,
+          applicant: a.applicantName || 'Unknown',
+          business: a.businessName || '—', // Fallback if undefined
+          for: opp ? opp.title : 'Opportunity',
+          phone: a.phone || '', // Fallback if undefined
+          email: a.email || '', // Fallback if undefined
+          message: a.message || '', // Fallback if undefined
+          status: a.status || 'New',
+          date: a.createdAt ? fmtWhen(a.createdAt) : '—'
+        };
+      });
+
+      console.log('✅ Set state.applicants to', state.applicants.length, 'items');
+      renderMyOpportunities();
+    } catch (err) {
+      console.warn('Could not load applicants:', err.message);
+    }
+  } // 1. Load Applicants for MY posts (Fixes "Applicants for my posts" table)
+
+  /*async function loadMyApplicants() {
+    if (!state.auth.loggedIn) return;
+    try {
+      const apps = await API.getMyApplicants();
+      console.log('📥 Loaded applicants from DB:', apps);
+      if (!Array.isArray(apps)) return;
+
+      // Build fresh array (don't rely on seed)
+      const list = apps.map(a => {
+        const opp = state.opportunities.find(o =>
+          String(o.id) === String(a.opportunity) ||
+          String(o._id) === String(a.opportunity)
+        );
+        return {
+          id: a._id,
+          applicant: a.applicantName || 'Unknown',
+          business: a.businessName || '—',
+          for: opp ? opp.title : 'Opportunity',
+          phone: a.phone || '',
+          email: a.email || '',
+          message: a.message || '',
+          status: a.status || 'New'
+        };
+      });
+
+      state.applicants = list;
+      console.log('✅ Set state.applicants to', state.applicants.length, 'items');
+
+      // 👇 CRITICAL: render AFTER assigning
+      renderMyOpportunities();
+    } catch (err) {
+      console.warn('Could not load applicants:', err.message);
+    }
+  }*/
+
+  // 2. Load MY Applications (Fixes "My applications" table privacy)
+  async function loadMyApplications() {
+    if (!state.auth.loggedIn) return;
+    try {
+      const apps = await API.getMyApplications();
+      console.log('📥 Loaded my applications from DB:', apps);
+      if (!Array.isArray(apps)) return;
+
+      const dbList = apps.map(a => {
+        const opp = state.opportunities.find(o =>
+          String(o.id) === String(a.opportunity) || String(o._id) === String(a.opportunity)
+        );
+        return {
+          id: a._id,
+          opportunity: opp ? opp.title : 'Opportunity',
+          company: opp ? opp.company : 'Unknown',
+          city: a.city || '—',
+          sent: fmtWhen(a.createdAt),
+          date: fmtWhen(a.createdAt), // 👈 real timestamp from MongoDB
+          status: 'Sent',
+          applicant: a.applicantName,
+          applicantId: a.applicantId,
+          fromServer: true
+        };
+      });
+
+      // keep locally-added ones not yet in DB
+      const dbIds = new Set(dbList.map(x => String(x.id)));
+      const localKept = state.applications.filter(x =>
+        !dbIds.has(String(x.id)) && !/^[0-9a-f]{24}$/i.test(String(x.id))
       );
-      return {
-        id: a._id,
-        applicant: a.applicantName || 'Unknown',
-        business: a.businessName || '—',  // Fallback if undefined
-        for: opp ? opp.title : 'Opportunity',
-        phone: a.phone || '',  // Fallback if undefined
-        email: a.email || '',  // Fallback if undefined
-        message: a.message || '',  // Fallback if undefined
-        status: a.status || 'New',
-        date: a.createdAt ? fmtWhen(a.createdAt) : '—'
-      };
-    });
+      state.applications = dbList.concat(localKept);
 
-    console.log('✅ Set state.applicants to', state.applicants.length, 'items');
-    renderMyOpportunities();
-  } catch (err) {
-    console.warn('Could not load applicants:', err.message);
+      console.log('✅ Set state.applications to', state.applications.length, 'items');
+      renderMyOpportunities();
+    } catch (err) {
+      console.warn('Could not load my applications:', err.message);
+    }
   }
-}// 1. Load Applicants for MY posts (Fixes "Applicants for my posts" table)
 
-/*async function loadMyApplicants() {
-  if (!state.auth.loggedIn) return;
-  try {
-    const apps = await API.getMyApplicants();
-    console.log('📥 Loaded applicants from DB:', apps);
-    if (!Array.isArray(apps)) return;
+  async function loadServerOpportunities() {
+    try {
+      const serverOpps = await API.getOpportunities();
+      console.log('🏪 /api/opportunities returned:', Array.isArray(serverOpps) ? serverOpps.length + ' opps' : serverOpps);
+      if (!Array.isArray(serverOpps)) return;
 
-    // Build fresh array (don't rely on seed)
-    const list = apps.map(a => {
-      const opp = state.opportunities.find(o =>
-        String(o.id) === String(a.opportunity) ||
-        String(o._id) === String(a.opportunity)
-      );
-      return {
-        id: a._id,
-        applicant: a.applicantName || 'Unknown',
-        business: a.businessName || '—',
-        for: opp ? opp.title : 'Opportunity',
-        phone: a.phone || '',
-        email: a.email || '',
-        message: a.message || '',
-        status: a.status || 'New'
-      };
-    });
+      // Clear old server opportunities to avoid duplicates
+      state.opportunities = state.opportunities.filter(o => !/^[0-9a-f]{24}$/i.test(o.id));
 
-    state.applicants = list;
-    console.log('✅ Set state.applicants to', state.applicants.length, 'items');
-
-    // 👇 CRITICAL: render AFTER assigning
-    renderMyOpportunities();
-  } catch (err) {
-    console.warn('Could not load applicants:', err.message);
+      let added = 0;
+      serverOpps.forEach(o => {
+        const mapped = {
+          id: o._id,
+          kind: o.kind,
+          title: o.title,
+          company: o.ownerName || 'Unknown',
+          category: o.category,
+          city: o.city,
+          area: o.area || '',
+          investMin: o.investMin || 0,
+          investMax: o.investMax || 0,
+          space: o.space || 0,
+          image: o.image || '',
+          terms: o.terms || '',
+          description: o.description || '',
+          status: o.status || 'Open',
+          applicants: o.applicants || 0,
+          date: o.createdAt ? fmtWhen(o.createdAt) : '—',
+          fromServer: true
+        };
+        state.opportunities.push(mapped);
+        added++;
+      });
+      console.log('✅ Added', added, 'server opportunities');
+      populateOppCities();
+      renderOpportunities();
+      renderOppCatRail();
+      renderMyOpportunities();
+      renderWelcomeFranchiseCards();
+    } catch (err) {
+      console.warn('Could not load opportunities:', err.message);
+    }
   }
-}*/
-
-// 2. Load MY Applications (Fixes "My applications" table privacy)
-async function loadMyApplications() {
-  if (!state.auth.loggedIn) return;
-  try {
-    const apps = await API.getMyApplications();
-    console.log('📥 Loaded my applications from DB:', apps);
-    if (!Array.isArray(apps)) return;
-
-    const dbList = apps.map(a => {
-      const opp = state.opportunities.find(o =>
-        String(o.id) === String(a.opportunity) || String(o._id) === String(a.opportunity)
-      );
-      return {
-        id: a._id,
-        opportunity: opp ? opp.title : 'Opportunity',
-        company: opp ? opp.company : 'Unknown',
-        city: a.city || '—',
-        sent: fmtWhen(a.createdAt),
-        date: fmtWhen(a.createdAt),   // 👈 real timestamp from MongoDB
-        status: 'Sent',
-        applicant: a.applicantName,
-        applicantId: a.applicantId,
-        fromServer: true
-      };
-    });
-
-    // keep locally-added ones not yet in DB
-    const dbIds = new Set(dbList.map(x => String(x.id)));
-    const localKept = state.applications.filter(x =>
-      !dbIds.has(String(x.id)) && !/^[0-9a-f]{24}$/i.test(String(x.id))
-    );
-    state.applications = dbList.concat(localKept);
-
-    console.log('✅ Set state.applications to', state.applications.length, 'items');
-    renderMyOpportunities();
-  } catch (err) {
-    console.warn('Could not load my applications:', err.message);
-  }
-}
-
-async function loadServerOpportunities() {
-  try {
-    const serverOpps = await API.getOpportunities();
-    console.log('🏪 /api/opportunities returned:', Array.isArray(serverOpps) ? serverOpps.length + ' opps' : serverOpps);
-    if (!Array.isArray(serverOpps)) return;
-
-    // Clear old server opportunities to avoid duplicates
-    state.opportunities = state.opportunities.filter(o => !/^[0-9a-f]{24}$/i.test(o.id));
-
-    let added = 0;
-    serverOpps.forEach(o => {
-      const mapped = {
-        id: o._id,
-        kind: o.kind,
-        title: o.title,
-        company: o.ownerName || 'Unknown',
-        category: o.category,
-        city: o.city,
-        area: o.area || '',
-        investMin: o.investMin || 0,
-        investMax: o.investMax || 0,
-        space: o.space || 0,
-        image: o.image || '',
-        terms: o.terms || '',
-        description: o.description || '',
-        status: o.status || 'Open',
-        applicants: o.applicants || 0,
-        date: o.createdAt ? fmtWhen(o.createdAt) : '—',
-        fromServer: true
-      };
-      state.opportunities.push(mapped);
-      added++;
-    });
-    console.log('✅ Added', added, 'server opportunities');
-     populateOppCities();  
-    renderOpportunities();
-    renderOppCatRail(); 
-    renderMyOpportunities();
-    renderWelcomeFranchiseCards();
-  } catch (err) {
-    console.warn('Could not load opportunities:', err.message);
-  }
-}
 
 
 })();
